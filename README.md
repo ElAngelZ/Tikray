@@ -1,4 +1,4 @@
-# Red Social de Microblogging
+# Red Social de Microblogging (Estilo Twitter / X)
 
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777BB4?style=flat&logo=php&logoColor=white)](https://www.php.net/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat&logo=mysql&logoColor=white)](https://www.mysql.com/)
