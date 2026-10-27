@@ -21,6 +21,25 @@ Diseñado con un enfoque didáctico para demostrar la integración de bases de d
 
 ---
 
+## Módulos y Funcionalidades Principales
+
+**Sistema de Autenticación (PHP + SQL):**
+Formulario de registro que guarda los datos usando sentencias preparadas (PDO o MySQLi) y contraseñas cifradas.
+Inicio de sesión con validación de sesiones en PHP ($_SESSION) para proteger las páginas privadas.
+
+**El Muro / Feed (PHP + HTML + CSS):**
+Una consulta SQL con un JOIN entre publicaciones y usuarios para mostrar el nombre del autor junto con el texto y la fecha de cada post.
+Un formulario sencillo en la parte superior del muro para enviar un nuevo post mediante POST a PHP.
+
+**Interactividad con JavaScript (AJAX / Fetch API):**
+Puedes hacer que el botón de "Me gusta" incremente el contador de forma dinámica sin necesidad de recargar toda la página web.
+Validaciones en tiempo real en los formularios (por ejemplo, contar los caracteres restantes al escribir un post).
+
+**Perfil de Usuario (PHP):**
+Una vista sencilla donde se filtren únicamente las publicaciones hechas por el usuario que ha iniciado sesión o el perfil de otro usuario (perfil.php?id=X).
+
+---
+
 ## 🛠️ Tecnologías Utilizadas
 
 - **Frontend:** HTML5, CSS3 (Flexbox), JavaScript ES6+
