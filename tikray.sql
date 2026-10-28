@@ -168,5 +168,5 @@ INSERT INTO likes (usuario_id, post_id) VALUES
 (1, 2);
 
 INSERT INTO comentarios (post_id, usuario_id, texto) VALUES
-(1, 2, 'Ya nos cargó el payaso 🧟'),
+(1, 2, 'Chikilin es puto'),
 (2, 1, 'Totalmente de acuerdo.');
