@@ -75,3 +75,28 @@ CREATE TABLE publicaciones (
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
+
+
+Tikray/
+│
+├── config/
+│   └── conexion.php        # Conexión a MySQL mediante PDO
+│
+├── backend/
+│   ├── login_action.php    # Procesamiento de autenticación
+│   ├── register_action.php # Registro de nuevos usuarios
+│   ├── post_action.php     # Creación de publicaciones
+│   └── like_action.php     # Endpoint JSON para likes asíncronos
+│
+├── assets/
+│   ├── css/
+│   │   └── estilos.css     # Estilos responsivos
+│   └── js/
+│       └── main.js         # Lógica AJAX y contador de caracteres
+│
+├── index.php               # Feed principal
+├── login.php               # Formulario de inicio de sesión
+├── registro.php            # Formulario de registro
+├── perfil.php              # Perfil de usuario y sus posts
+├── logout.php              # Destrucción de sesión
+└── README.md               # Documentación
