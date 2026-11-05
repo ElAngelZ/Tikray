@@ -1,0 +1,406 @@
+/* ==========================================================
+   PRINCIPAL.CSS - Estilos de la página principal (feed)
+   Archivo HTML: tikrayprinc.html
+
+   Estructura de la página:
+   [ menu ]  [ feed (centro) ]  [ lateral ]
+   ========================================================== */
+
+/* ---------- Colores y medidas (cambiar aquí cambia todo) ---------- */
+:root {
+    --fondo: #f5f7fa;
+    --tarjeta: #ffffff;
+    --texto: #14171a;
+    --texto-suave: #657786;
+    --borde: #e6ecf0;
+    --azul: #1d9bf0;
+    --azul-oscuro: #1a8cd8;
+    --rosa: #f91880;
+    --amarillo: #e69500;
+    --rojo: #d93025;
+    --radio: 14px;
+    --sombra: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+/* Clase para esconder elementos (JavaScript la usa) */
+.oculto {
+    display: none !important;
+}
+
+/* ---------- Contenedor de las 3 columnas ---------- */
+.contenedor {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* ==========================================================
+   COLUMNA IZQUIERDA: MENÚ
+   ========================================================== */
+.menu {
+    position: sticky;
+    top: 0;
+    width: 220px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.logo {
+    margin-bottom: 24px;
+    padding-left: 14px;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--azul);
+}
+
+.menu-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 24px;
+}
+
+.menu-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+}
+
+.menu-link:hover {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+}
+
+.boton-postear {
+    width: 100%;
+    padding: 12px;
+    background: var(--azul);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.boton-postear:hover {
+    background: var(--azul-oscuro);
+}
+
+/* ==========================================================
+   COLUMNA CENTRAL: FEED
+   ========================================================== */
+.feed {
+    flex: 1;
+    max-width: 600px;
+    min-width: 0;
+    margin: 24px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+}
+
+.feed-titulo {
+    padding: 16px 20px;
+    font-size: 1.15rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+/* ---------- Escribir un post nuevo ---------- */
+.nuevo-post {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.form-post {
+    flex: 1;
+}
+
+.form-post textarea {
+    width: 100%;
+    padding: 8px 0;
+    border: none;
+    resize: none;
+    background: transparent;
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 1.05rem;
+}
+
+.form-post textarea:focus {
+    outline: none;
+}
+
+.form-post-abajo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
+}
+
+/* Contador de caracteres: normal, aviso (quedan pocos) y límite (0) */
+.contador {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.contador.aviso {
+    color: var(--amarillo);
+}
+
+.contador.limite {
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+.boton-publicar {
+    padding: 8px 22px;
+    background: var(--azul);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.boton-publicar:hover {
+    background: var(--azul-oscuro);
+}
+
+.boton-publicar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.boton-publicar:disabled:hover {
+    background: var(--azul);
+}
+
+/* ---------- Avatar (foto de perfil redonda) ---------- */
+.avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+}
+
+/* ---------- Lista de posts ---------- */
+.post {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.post:last-child {
+    border-bottom: none;
+}
+
+.post:hover {
+    background: #fafbfc;
+}
+
+.post-cuerpo {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+
+.nombre {
+    font-weight: 700;
+}
+
+.usuario,
+.tiempo {
+    color: var(--texto-suave);
+}
+
+.post-texto {
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+    word-wrap: break-word;
+}
+
+.post-botones {
+    display: flex;
+    gap: 24px;
+}
+
+.boton-accion {
+    padding: 4px 8px;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    border-radius: 999px;
+}
+
+.boton-accion:hover {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+}
+
+/* El botón de like es rosa */
+.boton-like:hover,
+.boton-like.activo {
+    color: var(--rosa);
+}
+
+.boton-like:hover {
+    background: rgba(249, 24, 128, 0.1);
+}
+
+/* ==========================================================
+   COLUMNA DERECHA: BUSCADOR Y TENDENCIAS
+   ========================================================== */
+.lateral {
+    position: sticky;
+    top: 0;
+    width: 280px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.buscador {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 11px 16px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    font-size: 0.95rem;
+}
+
+.buscador:focus {
+    outline: none;
+    border-color: var(--azul);
+}
+
+.tendencias {
+    padding: 16px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.tendencias h3 {
+    padding: 0 16px 10px;
+    font-size: 1.1rem;
+}
+
+.tendencia {
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.tendencia:hover {
+    background: var(--fondo);
+}
+
+.tendencia small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.tendencia p {
+    font-weight: 700;
+}
+
+/* ==========================================================
+   PANTALLAS CHICAS
+   ========================================================== */
+
+/* Tablet: se esconde la columna derecha */
+@media (max-width: 960px) {
+    .lateral {
+        display: none;
+    }
+}
+
+/* Celular: el menú pasa arriba */
+@media (max-width: 680px) {
+    .contenedor {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 0 10px;
+    }
+
+    .menu {
+        position: static;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 4px;
+    }
+
+    .logo {
+        margin: 0;
+        padding: 0;
+        font-size: 1.3rem;
+    }
+
+    .menu-lista {
+        flex-direction: row;
+        gap: 0;
+        margin: 0;
+    }
+
+    .menu-link {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .boton-postear {
+        display: none;
+    }
+
+    .feed {
+        max-width: none;
+        margin: 8px 0 24px;
+    }
+}
