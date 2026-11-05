@@ -82,24 +82,33 @@ CREATE TABLE publicaciones (
 ```text
 Tikray/
 │
-├── config/
-│   └── conexion.php        # Conexión a MySQL mediante PDO
-│
 ├── backend/
-│   ├── login_action.php    # Procesamiento de autenticación
-│   ├── register_action.php # Registro de nuevos usuarios
-│   ├── post_action.php     # Creación de publicaciones
-│   └── like_action.php     # Endpoint JSON para likes asíncronos
+│   ├── conexion.php        # Conexión a MySQL mediante PDO
+│   ├── login.php           # Procesamiento de autenticación y registro
+│   ├── index.php
+│   ├── procesar_post.php   # Creación de publicaciones
+│   ├── dar_like.php        # Endpoint JSON para likes asíncronos
+│   ├── menu.php
+│   ├── perfil.php
+│   ├── post_item.php
+│   └── logout.php
 │
-├── assets/
-│   ├── css/
-│   │   └── estilos.css     # Estilos responsivos
-│   └── js/
-│       └── main.js         # Lógica AJAX y contador de caracteres
+├── css/
+│   ├── login.css
+│   └── principal.css
 │
-├── index.php               # Feed principal
-├── login.php               # Formulario de inicio de sesión
-├── registro.php            # Formulario de registro
-├── perfil.php              # Perfil de usuario y sus posts
-├── logout.php              # Destrucción de sesión
+├── js/
+│   ├── login.js
+│   └── principal.js
+├── img/                    #Carpeta para imagenes
+│   ├── alex.jpg
+│   ├── jose_torres.jpg
+│   └── Grug.webp
+│
+├── index.html              # Puente de redireccionamiento
+├── iniciosesion.html       # Primer pagina mostrada, para log in
+├── tikrayprinc.html        # Pagina principal
+├── tikray-search           # Pagina de busqueda
+├── tikraynoti.html         # Pagina de notificaciones
+├── tikray.sql              # Script para la base de datos
 └── README.md               # Documentación
