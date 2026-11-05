@@ -14,6 +14,7 @@ const mensaje = document.getElementById('mensaje');
 const usuario = document.getElementById('usuario');
 const correo = document.getElementById('correo');
 const contrasena = document.getElementById('contrasena');
+const verifContrasena = document.getElementById('verifContrasena');
 
 const botonEntrar = document.getElementById('boton-entrar');
 const botonCambiar = document.getElementById('boton-cambiar');
@@ -61,6 +62,7 @@ function revisarDatos() {
     const textoUsuario = usuario.value.trim();
     const textoCorreo = correo.value.trim();
     const textoContrasena = contrasena.value;
+    const textoVerifContrasena = verifContrasena.value;
 
     if (textoUsuario === '' || textoContrasena === '') {
         return 'Completa el usuario y la contraseña.';
@@ -79,6 +81,10 @@ function revisarDatos() {
 
         if (textoContrasena.length <= 6) {
             return 'La contraseña debe tener más de 6 caracteres.';
+        }
+
+        if (textoContrasena !== textoVerifContrasena) {
+            return 'Las contraseñas no coinciden.';
         }
     }
 
@@ -133,4 +139,3 @@ formulario.addEventListener('submit', async function (evento) {
             mostrarError(resultado.message);
     }
 });
-
