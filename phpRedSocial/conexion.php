@@ -72,3 +72,5 @@ function csrf_valido($token): bool
         && isset($_SESSION['csrf'])
         && hash_equals($_SESSION['csrf'], $token);
 }
+
+?>
