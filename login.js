@@ -2,14 +2,9 @@
    LOGIN.JS - Lógica de la pantalla de inicio de sesión
    Archivo HTML: iniciosesion.html
 
-   Qué hace:
-   1. Cambia entre "iniciar sesión" y "registrarse".
-   2. Revisa que los datos estén bien escritos.
-   3. Si todo está bien, entra a la página principal.
-   (Todavía no hay base de datos: cualquier dato válido entra.)
+   (Todavía no hay base de datos: CUALQUIER DATO VÁLIDO ENTRA SIN VERIFICAR)
    ========================================================== */
 
-// ---------- Elementos de la página ----------
 const formulario = document.getElementById('formulario');
 const subtitulo = document.getElementById('subtitulo');
 const campoCorreo = document.getElementById('campo-correo');
@@ -27,7 +22,7 @@ const botonCambiar = document.getElementById('boton-cambiar');
 let enRegistro = false;
 
 
-// ---------- Mensajes de error ----------
+// Mensajes de error
 function mostrarError(texto) {
     mensaje.textContent = texto;
     mensaje.classList.remove('oculto');
@@ -39,7 +34,7 @@ function ocultarError() {
 }
 
 
-// ---------- Cambiar entre iniciar sesión y registrarse ----------
+// Cambiar entre iniciar sesión y registrarse
 function cambiarModo() {
     enRegistro = !enRegistro;
     ocultarError();
@@ -48,21 +43,20 @@ function cambiarModo() {
     campoCorreo.classList.toggle('oculto', !enRegistro);
     ayuda.classList.toggle('oculto', !enRegistro);
 
-    // Cambiar los textos
+    // Cambiar textos
     if (enRegistro) {
         subtitulo.textContent = 'Crea tu cuenta';
-        botonEntrar.textContent = 'crear cuenta';
-        botonCambiar.textContent = 'ya tengo cuenta';
+        botonEntrar.textContent = 'Crear cuenta';
+        botonCambiar.textContent = 'Ya tengo cuenta';
     } else {
-        subtitulo.textContent = 'Inicia sesión o regístrate';
-        botonEntrar.textContent = 'iniciar sesión';
-        botonCambiar.textContent = 'registrarse';
+        subtitulo.textContent = 'Inicia sesión o Regístrate';
+        botonEntrar.textContent = 'Iniciar sesión';
+        botonCambiar.textContent = 'Registrarse';
     }
 }
 
 
-// ---------- Revisar los datos ----------
-// Devuelve el texto del error, o '' si todo está bien
+// Revisar datos
 function revisarDatos() {
     const textoUsuario = usuario.value.trim();
     const textoCorreo = correo.value.trim();
@@ -78,7 +72,7 @@ function revisarDatos() {
             return 'El usuario debe tener al menos 3 caracteres.';
         }
 
-        const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //formato a cumplir de correo electrónico
         if (!formatoCorreo.test(textoCorreo)) {
             return 'Escribe un correo válido.';
         }
@@ -91,11 +85,25 @@ function revisarDatos() {
     return '';
 }
 
+async function enviarDatos(url, formData) {
+    try {
+        const respuesta = await fetch(url, {
+            method: 'POST',
+            body: formData
+        });
 
-// ---------- Eventos ----------
+        const resultado = await respuesta.json();
+        return resultado;
+
+    } catch (error) {
+        console.error('Error en la red:', error);
+        return { success: false, message: 'Error de conexión con el servidor.' };
+    }
+}
+
 botonCambiar.addEventListener('click', cambiarModo);
 
-formulario.addEventListener('submit', function (evento) {
+formulario.addEventListener('submit', async function (evento) {
     evento.preventDefault(); // evita que se recargue la página
     ocultarError();
 
@@ -105,10 +113,24 @@ formulario.addEventListener('submit', function (evento) {
         return;
     }
 
+    const formData = new FormData(formulario); //Empaqueta datos del formulario
+
     if (enRegistro) {
-        alert('¡Cuenta creada! Ahora inicia sesión.');
-        cambiarModo(); // regresa a iniciar sesión
-    } else {
-        window.location.href = 'tikrayprinc.html'; // entra a la página principal
+        const resultado = await enviarDatos('registro.php', formData);//cambiar según el archivo PHP
+        
+        if (resultado.success){
+            alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión');
+            formulario.reset();
+            cambiarModo();
+        }else
+            mostrarError(resultado.message);
+        
+    }else{
+        const resultado = await enviarDatos('backend/login_action.php', formData);
+        if (resultado.success) 
+            window.location.href = 'tikrayprinc.html'; // entra a la página principal
+        else
+            mostrarError(resultado.message);
     }
 });
+
