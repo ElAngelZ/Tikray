@@ -8,6 +8,7 @@
 const formulario = document.getElementById('formulario');
 const subtitulo = document.getElementById('subtitulo');
 const campoCorreo = document.getElementById('campo-correo');
+const campoVerifContrasena = document.getElementById('campo-verif-contrasena');
 const ayuda = document.getElementById('ayuda');
 const mensaje = document.getElementById('mensaje');
 
@@ -42,6 +43,7 @@ function cambiarModo() {
 
     // Mostrar u ocultar lo que solo se usa al registrarse
     campoCorreo.classList.toggle('oculto', !enRegistro);
+    campoVerifContrasena.classList.toggle('oculto', !enRegistro);
     ayuda.classList.toggle('oculto', !enRegistro);
 
     // Cambiar textos
