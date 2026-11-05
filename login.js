@@ -93,9 +93,9 @@ function revisarDatos() {
     return '';
 }
 
-async function enviarDatos(url, formData) {
+async function enviarDatos(formData) {
     try {
-        const respuesta = await fetch(url, {
+        const respuesta = await fetch('phpRedSocial/login.php', {
             method: 'POST',
             body: formData
         });
