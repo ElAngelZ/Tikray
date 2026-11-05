@@ -9,6 +9,7 @@ const DB_NAME = 'tikray';
 const DB_USER = 'root';   // usuario por defecto de XAMPP
 const DB_PASS = '';       // XAMPP no trae contraseña por defecto
 
+
 try {
     $pdo = new PDO(
         'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
@@ -21,9 +22,16 @@ try {
         ]
     );
 } catch (PDOException $e) {
-    error_log('Error de conexión: ' . $e->getMessage()); // el detalle va al log, no a la pantalla
+    error_log('Error de conexión: ' . $e->getMessage());
+    
+    // 1. Avisamos al navegador que la respuesta será un JSON
+    header('Content-Type: application/json');
     http_response_code(500);
-    exit('No se pudo conectar a la base de datos.');
+    
+    // 2. Imprimimos un JSON limpio en lugar de texto plano
+    echo json_encode(['success' => false, 'message' => 'No se pudo conectar a la base de datos.'
+    ]);
+    exit;
 }
 
 // ---------- Sesión ----------
