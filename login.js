@@ -124,7 +124,7 @@ formulario.addEventListener('submit', async function (evento) {
     const formData = new FormData(formulario); //Empaqueta datos del formulario
 
     if (enRegistro) {
-        const resultado = await enviarDatos('registro.php', formData);//cambiar según el archivo PHP
+        const resultado = await enviarDatos('phpRedSocial/login.php', formData);//cambiar según el archivo PHP
         
         if (resultado.success){
             alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión');
