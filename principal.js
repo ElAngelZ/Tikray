@@ -2,16 +2,10 @@
    PRINCIPAL.JS - Lógica de la página principal (feed)
    Archivo HTML: tikrayprinc.html
 
-   Qué hace:
-   1. Cuenta los caracteres al escribir un post.
-   2. Publica el post nuevo arriba de la lista.
-   3. Da y quita "me gusta" (corazón).
-   4. Filtra los posts con el buscador.
    (Todavía no hay base de datos: al recargar la página
    los posts nuevos y los likes se pierden.)
    ========================================================== */
 
-// ---------- Elementos de la página ----------
 const formPost = document.getElementById('form-post');
 const cajaTexto = document.getElementById('caja-texto');
 const contador = document.getElementById('contador');
@@ -24,7 +18,7 @@ const buscador = document.getElementById('buscador');
 const MAXIMO = 280;
 
 
-// ---------- 1. Contador de caracteres ----------
+// Cuenta los caracteres al escribir un post.
 function actualizarContador() {
     const quedan = MAXIMO - cajaTexto.value.length;
     contador.textContent = quedan;
@@ -38,7 +32,7 @@ function actualizarContador() {
 }
 
 
-// ---------- 2. Publicar un post ----------
+// Publica el post nuevo arriba de la lista.
 function crearPost(texto) {
     const post = document.createElement('article');
     post.className = 'post';
@@ -80,7 +74,7 @@ function publicar(evento) {
 }
 
 
-// ---------- 3. Me gusta ----------
+// Da y quita me gusta.
 function darLike(botonLike) {
     const numero = botonLike.querySelector('.numero-likes');
     let likes = Number(numero.textContent);
@@ -99,7 +93,7 @@ function darLike(botonLike) {
 }
 
 
-// ---------- 4. Buscador ----------
+//  Filtra los posts con el buscador.
 function buscarPosts() {
     const palabra = buscador.value.trim().toLowerCase();
     const posts = listaPosts.querySelectorAll('.post');
@@ -114,7 +108,7 @@ function buscarPosts() {
 }
 
 
-// ---------- Eventos ----------
+// Eventos
 cajaTexto.addEventListener('input', actualizarContador);
 formPost.addEventListener('submit', publicar);
 buscador.addEventListener('input', buscarPosts);
