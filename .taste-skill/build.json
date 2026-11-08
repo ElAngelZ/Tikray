@@ -1,0 +1,11 @@
+{
+ "page": "iniciosesion.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "Microblogging social app",
+ "primary": "Sign up or log in",
+ "rounds": 3,
+ "start": "2026-11-08T17:04:09.108Z",
+ "by": "gate.mjs --start"
+}

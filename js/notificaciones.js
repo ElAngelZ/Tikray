@@ -1,62 +1,62 @@
 /* ==========================================================
-   NOTIFICACIONES.JS - Lógica de notificaciones
-   Backend: backend/notificaciones.php
+   NOTIFICACIONES.JS - Notifications page logic
+   Works with: tikraynoti.html → backend/notificaciones.php
    ========================================================== */
 
-const tabs = document.querySelectorAll('.noti-tab');
-const paneles = document.querySelectorAll('.noti-panel');
+const tabs = document.querySelectorAll('.notification-tab');
+const panel = document.getElementById('notifications-list');
 
-let notificacionesCache = { todas: [], menciones: [] };
+let notifCache = { todas: [], menciones: [] };
 
-// Cambiar pestaña
+// Tab switching
 tabs.forEach(tab => {
     tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('activo'));
-        paneles.forEach(p => p.classList.add('oculto'));
-
-        tab.classList.add('activo');
-        document.getElementById(`panel-${tab.dataset.tab}`).classList.remove('oculto');
+        tabs.forEach(t => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        render(tab.dataset.tab);
     });
 });
 
-// Cargar notificaciones
-async function cargarNotificaciones() {
+async function load() {
     try {
-        const resp = await fetch('../backend/notificaciones.php');
-        const data = await resp.json();
-
+        const res = await fetch('../backend/notificaciones.php');
+        const data = await res.json();
         if (data.ok) {
-            notificacionesCache.todas = data.todas || [];
-            notificacionesCache.menciones = data.menciones || [];
-            renderizar('todas');
-            renderizar('menciones');
+            notifCache.todas = data.todas || [];
+            notifCache.menciones = data.menciones || [];
+            render('todas');
         }
-    } catch (e) {
-        console.error(e);
-    }
+    } catch (e) { console.error(e); }
 }
 
-function renderizar(tipo) {
-    const panel = document.getElementById(`panel-${tipo}`);
-    const items = notificacionesCache[tipo];
-
+function render(tipo) {
+    const items = notifCache[tipo];
     if (!items || items.length === 0) {
-        panel.innerHTML = '<p class="noti-vacia">No hay notificaciones aún</p>';
+        panel.innerHTML = `
+            <div class="empty-state" role="status">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <h2 class="empty-state-title">${tipo === 'todas' ? 'No hay notificaciones' : 'No hay menciones'}</h2>
+                <p class="empty-state-text">${tipo === 'todas' ? 'Cuando alguien interactúe con tus posts, aparecerán aquí.' : 'Cuando te mencionen, verás aquí.'}</p>
+            </div>`;
         return;
     }
 
-    panel.innerHTML = items.map(noti => `
-        <div class="noti-item">
-            <img src="../img/${noti.avatar || 'avatar.png'}" alt="Avatar" class="noti-avatar">
-            <div class="noti-contenido">
-                <div class="post-datos">
-                    <span class="nombre">${escapeHtml(noti.actor_usuario)}</span>
-                    <span class="usuario">@${escapeHtml(noti.actor_usuario)}</span>
-                    <span class="tiempo">· ${formatearFecha(noti.creado_en)}</span>
+    panel.innerHTML = items.map(n => `
+        <article class="notification-item${n.leido ? '' : ' unread'}" data-id="${n.id}">
+            <img src="../${n.avatar_url || 'img/avatar.png'}" alt="" class="notification-avatar" aria-hidden="true">
+            <div class="notification-content">
+                <div class="notification-header">
+                    <a href="../backend/perfil.php?id=${n.actor_id}" class="notification-actor">${escapeHtml(n.actor_usuario)}</a>
+                    <span class="notification-action">${escapeHtml(n.tipo_texto)}</span>
+                    <time class="notification-time" datetime="${n.creado_en}">${formatearFecha(n.creado_en)}</time>
                 </div>
-                <p class="noti-texto">${escapeHtml(noti.texto)}</p>
+                <p class="notification-text">${escapeHtml(n.texto)}</p>
             </div>
-        </div>
+        </article>
     `).join('');
 }
 
@@ -70,7 +70,6 @@ function formatearFecha(fechaStr) {
     const fecha = new Date(fechaStr);
     const ahora = new Date();
     const diff = Math.floor((ahora - fecha) / 1000);
-
     if (diff < 60) return 'ahora';
     if (diff < 3600) return `${Math.floor(diff / 60)}m`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
@@ -78,8 +77,6 @@ function formatearFecha(fechaStr) {
     return fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 }
 
-// Cargar al inicio
-cargarNotificaciones();
-
-// Poll cada 30 segundos
-setInterval(cargarNotificaciones, 30000);
+// Initial load + polling
+load();
+setInterval(load, 30000);

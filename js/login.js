@@ -1,91 +1,87 @@
 /* ==========================================================
-   LOGIN.JS - Lógica de la pantalla de inicio de sesión
-   Archivo HTML: iniciosesion.html
-   Backend: backend/login.php
+   LOGIN.JS - Auth page logic (Login/Register toggle)
+   Works with: iniciosesion.html → backend/login.php
    ========================================================== */
 
-const formulario = document.getElementById('formulario');
-const subtitulo = document.getElementById('subtitulo');
-const campoCorreo = document.getElementById('campo-correo');
-const campoVerifContrasena = document.getElementById('campo-verif-contrasena');
-const ayuda = document.getElementById('ayuda');
-const mensaje = document.getElementById('mensaje');
+const form = document.getElementById('auth-form');
+const actionInput = document.getElementById('auth-action');
+const subtitle = document.getElementById('auth-subtitle');
+const btnText = document.getElementById('btn-text');
+const btnEntrar = document.getElementById('btn-entrar');
+const btnCambiar = document.getElementById('btn-cambiar');
+const linkRegistro = document.getElementById('link-registro');
+
+const fieldCorreo = document.getElementById('campo-correo');
+const fieldVerifContrasena = document.getElementById('campo-verif-contrasena');
+const helpText = document.getElementById('auth-help');
+const errorBox = document.getElementById('auth-error');
 
 const usuario = document.getElementById('usuario');
 const correo = document.getElementById('correo');
 const contrasena = document.getElementById('contrasena');
 const verifContrasena = document.getElementById('verifContrasena');
 
-const botonEntrar = document.getElementById('boton-entrar');
-const botonCambiar = document.getElementById('boton-cambiar');
+let isRegister = false;
 
-// true = se está registrando, false = está iniciando sesión
-let enRegistro = false;
-
-// Mensajes de error
-function mostrarError(texto) {
-    mensaje.textContent = texto;
-    mensaje.classList.remove('oculto');
+function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('oculto');
 }
 
-function ocultarError() {
-    mensaje.textContent = '';
-    mensaje.classList.add('oculto');
+function hideError() {
+    errorBox.textContent = '';
+    errorBox.classList.add('oculto');
 }
 
-// Cambiar entre iniciar sesión y registrarse
-function cambiarModo() {
-    enRegistro = !enRegistro;
-    ocultarError();
+function toggleMode() {
+    isRegister = !isRegister;
+    hideError();
 
-    // Mostrar u ocultar lo que solo se usa al registrarse
-    campoCorreo.classList.toggle('oculto', !enRegistro);
-    campoVerifContrasena.classList.toggle('oculto', !enRegistro);
-    ayuda.classList.toggle('oculto', !enRegistro);
+    fieldCorreo.classList.toggle('oculto', !isRegister);
+    fieldVerifContrasena.classList.toggle('oculto', !isRegister);
+    helpText.classList.toggle('oculto', !isRegister);
 
-    // Cambiar textos
-    if (enRegistro) {
-        subtitulo.textContent = 'Crea tu cuenta';
-        botonEntrar.textContent = 'Crear cuenta';
-        botonCambiar.textContent = 'Ya tengo cuenta';
+    if (isRegister) {
+        subtitle.textContent = 'Crea tu cuenta en Tikray';
+        btnText.textContent = 'Crear cuenta';
+        btnCambiar.textContent = 'Ya tengo cuenta';
+        linkRegistro.textContent = 'Inicia sesión';
+        actionInput.value = 'registro';
     } else {
-        subtitulo.textContent = 'Inicia sesión o Regístrate';
-        botonEntrar.textContent = 'Iniciar sesión';
-        botonCambiar.textContent = 'Registrarse';
+        subtitle.textContent = 'Inicia sesión en tu cuenta';
+        btnText.textContent = 'Iniciar sesión';
+        btnCambiar.textContent = 'Registrarse';
+        linkRegistro.textContent = 'Regístrate';
+        actionInput.value = 'login';
     }
 }
 
-// Revisar datos
-function revisarDatos() {
-    const textoUsuario = usuario.value.trim();
-    const textoCorreo = correo.value.trim();
-    const textoContrasena = contrasena.value;
-    const textoVerifContrasena = verifContrasena.value;
+function validate() {
+    const user = usuario.value.trim();
+    const email = correo.value.trim();
+    const pass = contrasena.value;
+    const pass2 = verifContrasena.value;
 
-    if (textoUsuario === '' || textoContrasena === '') {
-        return 'Completa el usuario y la contraseña.';
+    if (!user || !pass) {
+        return 'Completa usuario y contraseña.';
     }
 
-    // Estas reglas solo aplican al registrarse
-    if (enRegistro) {
-        if (textoUsuario.length < 3 || textoUsuario.length > 30) {
-            return 'El usuario debe tener entre 3 y 30 caracteres.';
-        }
+    if (user.length < 3 || user.length > 30) {
+        return 'Usuario: 3 a 30 caracteres.';
+    }
 
-        if (!/^[A-Za-z0-9_]+$/.test(textoUsuario)) {
-            return 'El usuario solo puede contener letras, números y guion bajo.';
-        }
+    if (!/^[A-Za-z0-9_]+$/.test(user)) {
+        return 'Solo letras, números y guion bajo.';
+    }
 
-        const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!formatoCorreo.test(textoCorreo) || textoCorreo.length > 120) {
-            return 'Escribe un correo válido.';
+    if (isRegister) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return 'Correo inválido.';
         }
-
-        if (textoContrasena.length <= 6) {
-            return 'La contraseña debe tener más de 6 caracteres.';
+        if (pass.length < 6) {
+            return 'Contraseña mínimo 6 caracteres.';
         }
-
-        if (textoContrasena !== textoVerifContrasena) {
+        if (pass !== pass2) {
             return 'Las contraseñas no coinciden.';
         }
     }
@@ -93,50 +89,53 @@ function revisarDatos() {
     return '';
 }
 
-async function enviarDatos(formData) {
+async function submitForm(formData) {
     try {
-        const respuesta = await fetch('backend/login.php', {
+        const res = await fetch('backend/login.php', {
             method: 'POST',
             body: formData
         });
-
-        const resultado = await respuesta.json();
-        return resultado;
-
-    } catch (error) {
-        console.error('Error en la red:', error);
-        return { success: false, message: 'Error de conexión con el servidor.' };
+        return await res.json();
+    } catch (e) {
+        console.error(e);
+        return { success: false, message: 'Error de conexión.' };
     }
 }
 
-botonCambiar.addEventListener('click', cambiarModo);
+btnCambiar.addEventListener('click', toggleMode);
+linkRegistro.addEventListener('click', (e) => { e.preventDefault(); toggleMode(); });
 
-formulario.addEventListener('submit', async function (evento) {
-    evento.preventDefault();
-    ocultarError();
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
 
-    const error = revisarDatos();
-    if (error !== '') {
-        mostrarError(error);
+    const error = validate();
+    if (error) {
+        showError(error);
         return;
     }
 
-    const formData = new FormData(formulario);
+    const formData = new FormData(form);
+    btnEntrar.disabled = true;
+    btnText.textContent = isRegister ? 'Creando...' : 'Entrando...';
 
-    // Agregar acción (registro o login)
-    formData.append('accion', enRegistro ? 'registro' : 'login');
+    const result = await submitForm(formData);
 
-    const resultado = await enviarDatos(formData);
+    btnEntrar.disabled = false;
+    btnText.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
 
-    if (resultado.success) {
-        if (enRegistro) {
-            alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión');
-            formulario.reset();
-            cambiarModo();
+    if (result.success) {
+        if (isRegister) {
+            showError('¡Cuenta creada! Inicia sesión ahora.');
+            errorBox.style.background = 'var(--success-light)';
+            errorBox.style.borderColor = 'var(--success)';
+            errorBox.style.color = 'var(--success)';
+            form.reset();
+            setTimeout(toggleMode, 1500);
         } else {
             window.location.href = 'backend/index.php';
         }
     } else {
-        mostrarError(resultado.message);
+        showError(result.message || 'Error desconocido.');
     }
 });

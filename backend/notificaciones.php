@@ -1,9 +1,4 @@
 <?php
-// ==========================================================
-//  notificaciones.php - Obtener notificaciones del usuario
-//  Genera notificaciones a partir de likes y comentarios
-// ==========================================================
-
 header('Content-Type: application/json; charset=utf-8');
 
 require 'conexion.php';
@@ -23,13 +18,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $uid = $_SESSION['usuario_id'];
 
 try {
-    // Notificaciones por likes en tus posts
+    // Likes en tus posts
     $sqlLikes = "SELECT
         l.creado_en,
+        u.id AS actor_id,
         u.usuario AS actor_usuario,
+        u.avatar_url AS avatar_url,
         p.id AS post_id,
         p.texto AS post_texto,
-        'like' AS tipo
+        'like' AS tipo,
+        'le dio like a tu post' AS tipo_texto
     FROM likes l
     JOIN usuarios u ON u.id = l.usuario_id
     JOIN posts p ON p.id = l.post_id
@@ -41,14 +39,18 @@ try {
     $stmt->execute([':uid' => $uid]);
     $likes = $stmt->fetchAll();
 
-    // Notificaciones por comentarios en tus posts
+    // Comentarios en tus posts
     $sqlComentarios = "SELECT
         c.creado_en,
+        u.id AS actor_id,
         u.usuario AS actor_usuario,
+        u.avatar_url AS avatar_url,
+        c.id AS comentario_id,
         c.texto AS comentario_texto,
         p.id AS post_id,
         p.texto AS post_texto,
-        'comentario' AS tipo
+        'comentario' AS tipo,
+        'comentó en tu post' AS tipo_texto
     FROM comentarios c
     JOIN usuarios u ON u.id = c.usuario_id
     JOIN posts p ON p.id = c.post_id
@@ -60,26 +62,32 @@ try {
     $stmt->execute([':uid' => $uid]);
     $comentarios = $stmt->fetchAll();
 
-    // Combinar y ordenar por fecha
+    // Combinar
     $todas = array_merge(
         array_map(function($l) {
             return [
+                'id' => 'like_' . $l['post_id'] . '_' . $l['actor_id'] . '_' . strtotime($l['creado_en']),
                 'creado_en' => $l['creado_en'],
+                'actor_id' => (int) $l['actor_id'],
                 'actor_usuario' => $l['actor_usuario'],
-                'texto' => "le dio like a tu post: \"{$l['post_texto']}\"",
-                'tipo' => 'like',
-                'post_id' => $l['post_id'],
-                'avatar' => 'avatar.png'
+                'avatar_url' => $l['avatar_url'] ?? 'img/avatar.png',
+                'tipo' => $l['tipo'],
+                'tipo_texto' => $l['tipo_texto'],
+                'texto' => $l['tipo_texto'] . ': "' . mb_substr($l['post_texto'], 0, 100) . '"',
+                'leido' => false
             ];
         }, $likes),
         array_map(function($c) {
             return [
+                'id' => 'comment_' . $c['comentario_id'],
                 'creado_en' => $c['creado_en'],
+                'actor_id' => (int) $c['actor_id'],
                 'actor_usuario' => $c['actor_usuario'],
-                'texto' => "comentó en tu post: \"{$c['comentario_texto']}\"",
-                'tipo' => 'comentario',
-                'post_id' => $c['post_id'],
-                'avatar' => 'avatar.png'
+                'avatar_url' => $c['avatar_url'] ?? 'img/avatar.png',
+                'tipo' => $c['tipo'],
+                'tipo_texto' => $c['tipo_texto'],
+                'texto' => $c['tipo_texto'] . ': "' . mb_substr($c['comentario_texto'], 0, 100) . '"',
+                'leido' => false
             ];
         }, $comentarios)
     );
@@ -87,19 +95,22 @@ try {
     usort($todas, fn($a, $b) => strtotime($b['creado_en']) - strtotime($a['creado_en']));
     $todas = array_slice($todas, 0, 50);
 
-    // Menciones (comentarios donde te mencionan @usuario)
-    $menciones = array_filter($comentarios, function($c) use ($uid) {
+    // Menciones
+    $menciones = array_filter($comentarios, function($c) {
         return stripos($c['comentario_texto'], '@' . $_SESSION['usuario']) !== false;
     });
 
     $menciones = array_map(function($c) {
         return [
+            'id' => 'mention_' . $c['comentario_id'],
             'creado_en' => $c['creado_en'],
+            'actor_id' => (int) $c['actor_id'],
             'actor_usuario' => $c['actor_usuario'],
-            'texto' => "te mencionó en un comentario: \"{$c['comentario_texto']}\"",
+            'avatar_url' => $c['avatar_url'] ?? 'img/avatar.png',
             'tipo' => 'mencion',
-            'post_id' => $c['post_id'],
-            'avatar' => 'avatar.png'
+            'tipo_texto' => 'te mencionó',
+            'texto' => 'te mencionó en un comentario: "' . mb_substr($c['comentario_texto'], 0, 100) . '"',
+            'leido' => false
         ];
     }, $menciones);
 

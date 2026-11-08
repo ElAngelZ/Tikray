@@ -1,91 +1,78 @@
 /* ==========================================================
-   PRINCIPAL.JS - Lógica de la página principal (feed)
-   Backend: index.php, procesar_post.php, dar_like.php
+   PRINCIPAL.JS - Feed page logic
+   Works with: backend/index.php
    ========================================================== */
 
 const formPost = document.getElementById('form-post');
 const cajaTexto = document.getElementById('caja-texto');
 const contador = document.getElementById('contador');
 const botonPublicar = document.getElementById('boton-publicar');
-const botonPostear = document.getElementById('boton-postear');
+const btnPostear = document.getElementById('btn-postear');
 const listaPosts = document.getElementById('lista-posts');
-const buscador = document.getElementById('buscador');
 
 const MAXIMO = 280;
 
-// Cuenta los caracteres al escribir un post.
+// Character counter
 function actualizarContador() {
     const quedan = MAXIMO - cajaTexto.value.length;
     contador.textContent = quedan;
 
-    contador.classList.toggle('aviso', quedan <= 20 && quedan > 0);
-    contador.classList.toggle('limite', quedan === 0);
+    contador.classList.toggle('warning', quedan <= 20 && quedan > 0);
+    contador.classList.toggle('danger', quedan === 0);
 
     botonPublicar.disabled = cajaTexto.value.trim() === '';
 }
 
-// Da y quita like vía AJAX
+// Like via AJAX
 async function darLike(botonLike) {
     const postId = botonLike.dataset.postId;
     if (!postId) return;
 
-    const numero = botonLike.querySelector('.numero-likes');
-    const csrfToken = document.querySelector('meta[name="csrf"]').content;
+    const countSpan = botonLike.querySelector('.post-action-count');
+    const csrfToken = document.querySelector('meta[name="csrf"]')?.content;
 
     try {
-        const respuesta = await fetch('dar_like.php', {
+        const res = await fetch('dar_like.php', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ post_id: parseInt(postId), csrf: csrfToken })
         });
+        const data = await res.json();
 
-        const resultado = await respuesta.json();
-
-        if (resultado.ok) {
-            botonLike.classList.toggle('activo', resultado.liked);
-            numero.textContent = resultado.total;
+        if (data.ok) {
+            botonLike.classList.toggle('liked', data.liked);
+            if (countSpan) countSpan.textContent = data.total;
         } else {
-            console.error('Error like:', resultado.error);
-            // Revert visual change on error
-            botonLike.classList.toggle('activo');
+            console.error('Like error:', data.error);
+            botonLike.classList.toggle('liked');
         }
-    } catch (error) {
-        console.error('Error de red:', error);
-        botonLike.classList.toggle('activo');
+    } catch (e) {
+        console.error('Network error:', e);
+        botonLike.classList.toggle('liked');
     }
 }
 
-// Filtra los posts con el buscador (client-side)
-function buscarPosts() {
-    const palabra = buscador.value.trim().toLowerCase();
-    const posts = listaPosts.querySelectorAll('.post');
-
-    posts.forEach(function (post) {
-        const textoDelPost = post.textContent.toLowerCase();
-        const coincide = textoDelPost.includes(palabra);
-        post.classList.toggle('oculto', !coincide);
-    });
-}
-
-// Eventos
-cajaTexto.addEventListener('input', actualizarContador);
-buscador.addEventListener('input', buscarPosts);
-
-// Delegación de eventos para likes (funciona con posts nuevos también)
-listaPosts.addEventListener('click', function (evento) {
-    const botonLike = evento.target.closest('.boton-like');
-    if (botonLike) {
-        darLike(botonLike);
-    }
+// Auto-resize textarea
+cajaTexto.addEventListener('input', () => {
+    actualizarContador();
+    cajaTexto.style.height = 'auto';
+    cajaTexto.style.height = Math.min(cajaTexto.scrollHeight, 200) + 'px';
 });
 
-// El botón "Postear" del menú lleva al cuadro de texto
-botonPostear.addEventListener('click', function () {
+// Post button scroll
+btnPostear?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     cajaTexto.focus();
 });
 
-// Dejar el contador listo al abrir la página
+// Delegated events for likes
+listaPosts.addEventListener('click', (e) => {
+    const btn = e.target.closest('.post-action[data-post-id]');
+    if (btn && btn.querySelector('svg path[d*="M20.84"]')) {
+        darLike(btn);
+    }
+});
+
+// Init
 actualizarContador();
+cajaTexto.style.height = 'auto';

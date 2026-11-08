@@ -1,60 +1,69 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Tikray</title>
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="software">
+    <title>Iniciar sesión - Tikray</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%230d6efd' width='32' height='32' rx='6'/><path fill='white' d='M16 8v16M8 16h16' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
 </head>
-
 <body>
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
 
-    <!-- Tarjeta central -->
-    <main class="tarjeta-login">
-        <h1 class="logo-login">TIKRAY</h1>
-        <p class="subtitulo-login" id="subtitulo">Inicia sesión o regístrate</p>
-        <form class="formulario-login" id="formulario" novalidate>
+    <main id="main" class="auth-page">
+        <div class="auth-card">
+            <header class="auth-header">
+                <div class="auth-logo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="auth-title">Tikray</h1>
+                <p class="auth-subtitle" id="auth-subtitle">Inicia sesión en tu cuenta</p>
+            </header>
 
-            <div class="campo-login">
-                <label for="usuario">Usuario:</label>
-                <input type="text" id="usuario" name="usuario" required autocomplete="username">
-            </div>
+            <form class="auth-form" id="auth-form" novalidate>
+                <input type="hidden" name="accion" id="auth-action" value="login">
 
-            <!-- Solo se muestra cuando se está registrando -->
-            <div class="campo-login oculto" id="campo-correo">
-                <label for="correo">Correo:</label>
-                <input type="email" id="correo" name="correo" autocomplete="email">
-            </div>
+                <div class="auth-field">
+                    <label for="usuario">Usuario</label>
+                    <input type="text" id="usuario" name="usuario" required autocomplete="username" placeholder="Tu nombre de usuario">
+                </div>
 
-            <div class="campo-login">
-                <label for="contrasena">Contraseña:</label>
-                <input type="password" id="contrasena" name="contrasena" required autocomplete="current-password">
-            </div>
+                <div class="auth-field oculto" id="campo-correo">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" id="correo" name="correo" autocomplete="email" placeholder="tu@email.com">
+                </div>
 
-            <div class="campo-login oculto" id="campo-verif-contrasena">
-                <label for="verifContrasena">Repetir contraseña:</label>
-                <input type="password" id="verifContrasena" name="verifContrasena" autocomplete="new-password">
-                <p class="ayuda-login" id="ayuda">La contraseña debe tener más de 6 caracteres</p>
-            </div>
+                <div class="auth-field">
+                    <label for="contrasena">Contraseña</label>
+                    <input type="password" id="contrasena" name="contrasena" required autocomplete="current-password" placeholder="••••••••">
+                </div>
 
-            <!-- Aquí aparecen los errores -->
-            <p class="mensaje-login oculto" id="mensaje"></p>
+                <div class="auth-field oculto" id="campo-verif-contrasena">
+                    <label for="verifContrasena">Repetir contraseña</label>
+                    <input type="password" id="verifContrasena" name="verifContrasena" autocomplete="new-password" placeholder="••••••••">
+                    <p class="help-text" id="auth-help">Mínimo 6 caracteres</p>
+                </div>
 
-            <button type="submit" class="boton-login boton-azul" id="boton-entrar">Iniciar sesión</button>
-            <button type="button" class="boton-login boton-borde" id="boton-cambiar">Registrarse</button>
+                <div class="auth-error oculto" id="auth-error" role="alert" aria-live="polite"></div>
 
-        </form>
+                <button type="submit" class="auth-btn auth-btn-primary" id="btn-entrar">
+                    <span id="btn-text">Iniciar sesión</span>
+                </button>
+
+                <button type="button" class="auth-btn auth-btn-secondary" id="btn-cambiar">Registrarse</button>
+            </form>
+
+            <footer class="auth-footer">
+                <p>¿No tienes cuenta? <a href="#" id="link-registro">Regístrate</a></p>
+                <p style="margin-top: 12px; font-size: 0.8125rem;">Usuarios de prueba: <code>joseph</code> / <code>123456</code> · <code>ana</code> / <code>123456</code></p>
+            </footer>
+        </div>
     </main>
-
-    <!-- Integrantes del equipo -->
-    <footer class="equipo">
-        <p>Integrantes del equipo:</p>
-        <p>Miguel Delgado</p>
-        <p>Christopher Flores</p>
-        <p>Angel Guzman</p>
-        <p>Cristopher Magdaleno</p>
-        <p>Danlli Orduña</p>
-    </footer>
 
     <script src="js/login.js"></script>
 </body>
