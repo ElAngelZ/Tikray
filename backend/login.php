@@ -9,10 +9,16 @@ header('Content-Type: application/json; charset=utf-8');
 
 require 'conexion.php';
 
+// Si es GET, mandamos a la página HTML
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    header('Location: ../iniciosesion.html');
+    exit;
+}
+
 function responder(int $codigo, array $datos): void
 {
     http_response_code($codigo);
-    echo json_encode($datos);
+    echo json_encode($datos, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
