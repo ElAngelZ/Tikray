@@ -248,3 +248,107 @@ Seguir → perfil.js → seguir.php (AJAX) → INSERT/DELETE seguidores
 ## 📄 Licencia
 
 Proyecto educativo - Libre para uso académico y personal.
+
+---
+
+## 📋 Historial de Cambios (Rama `analisis-mejoras`)
+
+### Commit `3c2bc57` - Refactor Principal: Unificar estilos, corregir integración backend/frontend, agregar features
+
+**Estilos (CSS)**
+- ✅ Creado `css/style.css` unificado combinando: `principal.css` + `login.css` + estilos para búsqueda + notificaciones + responsive
+- ✅ Eliminados archivos redundantes: `css/login.css`, `css/principal.css`
+- ✅ Variables CSS centralizadas (`:root`) para colores, espaciado, sombras
+- ✅ Mobile-first responsive (breakpoints 960px, 680px)
+
+**Backend (PHP) - Corregidos**
+- ✅ `conexion.php`: Carga automática de `avatar_url` en sesión tras login
+- ✅ `login.php`: API JSON unificada para login + registro con redirects correctos
+- ✅ `index.php`: Query SELECT incluye `avatar_url`, usa `css/style.css`, corrige nombres de columnas BD
+- ✅ `post_item.php`: Avatar dinámico desde BD (`avatar_url`)
+- ✅ `perfil.php`: Contadores seguidores/siguiendo, botón seguir/dejar seguir, datos completos usuario
+- ✅ `menu.php`: Rutas corregidas a páginas HTML estáticas relativas
+
+**Backend (PHP) - Nuevos endpoints**
+- ✅ `buscar.php`: GET `/buscar.php?q=termino&tipo=posts|usuarios|todos` → JSON con posts y usuarios
+- ✅ `notificaciones.php`: GET → JSON combinado (likes + comentarios + menciones en tus posts)
+- ✅ `seguir.php`: POST JSON `{seguido_id, accion: 'seguir'|'dejar', csrf}` → follow/unfollow
+
+**Frontend (JS/HTML) - Corregidos**
+- ✅ `iniciosesion.html`: Usa `style.css`, formulario validado cliente + servidor
+- ✅ `tikray-search.html`: Usa `style.css`, búsqueda real servidor + filtros (posts/tendencias/usuarios) + debounce 300ms
+- ✅ `tikraynoti.html`: Usa `style.css`, tabs "Todas/Menciones" + polling 30s
+- ✅ `index.html`: Redirección limpia a `backend/login.php`
+- ✅ `js/login.js`: Endpoint correcto `backend/login.php`, manejo acción login/registro, redirect a feed
+- ✅ `js/principal.js`: AJAX likes reales con CSRF token, contador caracteres, búsqueda local
+
+**Frontend (JS) - Nuevos módulos**
+- ✅ `js/buscar.js`: Búsqueda servidor, render posts/usuarios, bind dinámico botones like
+- ✅ `js/notificaciones.js`: Tabs, polling 30s, render notificaciones combinadas
+- ✅ `js/perfil.js`: Follow/unfollow AJAX con feedback visual
+
+**Base de Datos (`tikray.sql`)**
+- ✅ Nueva tabla `seguidores` (PK compuesta `seguidor_id, seguido_id`, CHECK no auto-seguir, FK CASCADE)
+- ✅ Columna `avatar_url` en `usuarios` (NULL por defecto)
+- ✅ Vista `vista_posts` actualizada con `avatar_url`
+- ✅ Datos de ejemplo con avatares reales (`img/jose_torres.jpg`, `img/alex.jpg`)
+- ✅ Relación seguidor ejemplo: `ana` sigue a `joseph`
+
+**Limpieza**
+- ❌ Eliminado `tikrayprinc.html` (duplicado estático de `backend/index.php`)
+- ✅ Creado `img/avatar.png` (copia de `alex.jpg`) como avatar por defecto
+
+**Documentación**
+- ✅ `README.md` reescrito completo: instalación, esquema BD (6 tablas), estructura proyecto, seguridad, flujo datos, roadmap
+
+---
+
+### Commit `cfbfe0b` - Fix Accesibilidad: Heading hierarchy
+- ✅ `tikray-search.html`: Widget sidebar "Qué está pasando" `<h3>` → `<h2>`
+- ✅ `tikraynoti.html`: Widget sidebar "Qué está pasando" `<h3>` → `<h2>`
+- ✅ Corrige skipped heading level para screen readers
+
+---
+
+## 🌿 Rama en GitHub
+
+**Rama:** [`analisis-mejoras`](https://github.com/ElAngelZ/Tikray/tree/analisis-mejoras)
+
+**Pull Request:** [Crear PR](https://github.com/ElAngelZ/Tikray/pull/new/analisis-mejoras)
+
+```bash
+# Ver commits
+git log --oneline -5
+
+# Cambiar a la rama
+git checkout analisis-mejoras
+```
+
+---
+
+## 🧪 Testing Manual
+
+```bash
+# 1. Importar BD fresca
+mysql -u root < tikray.sql
+
+# 2. Configurar backend/conexion.php si necesario
+
+# 3. Servir con Apache (DocumentRoot = carpeta Tikray/)
+
+# 4. Probar flujo completo
+# http://localhost/ → login (joseph/123456) → feed con likes AJAX
+# → perfil (ver followers/siguiendo + botón seguir)
+# → explorar (buscar posts/usuarios + filtros)
+# → notificaciones (tabs + polling 30s)
+```
+
+**Funcionalidades verificadas:**
+- ✅ Login/Registro (JSON API + session + redirect)
+- ✅ Feed posts + likes AJAX reales (sin recarga)
+- ✅ Perfil con contadores + follow/unfollow AJAX
+- ✅ Explorar: búsqueda servidor + filtros + debounce
+- ✅ Notificaciones: likes/comentarios/menciones + polling
+- ✅ Responsive mobile/tablet/desktop
+- ✅ CSRF protection en todos los formularios/endpoints
+- ✅ XSS prevention (`htmlspecialchars` en toda salida)
