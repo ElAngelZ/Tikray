@@ -1,79 +1,79 @@
 <?php
+// ==========================================================
+//  login.php - Autenticación y registro
+//  Recibe POST con action=login|registro
+//  Devuelve JSON para AJAX, redirige en login exitoso
+// ==========================================================
 
-//Configurar los encabezados para que devuelva JSON obligatoriamente
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
-//Iniciar sesión y conectar a la BD
-session_start();
 require 'conexion.php';
 
-$accion  = $_POST['accion'] ?? 'login';
+function responder(int $codigo, array $datos): void
+{
+    http_response_code($codigo);
+    echo json_encode($datos);
+    exit;
+}
+
+$accion = $_POST['accion'] ?? 'login';
 $usuario = trim($_POST['usuario'] ?? '');
-$correo  = trim($_POST['correo'] ?? '');
-$clave   = $_POST['contrasena'] ?? '';
+$correo = trim($_POST['correo'] ?? '');
+$clave = $_POST['contrasena'] ?? '';
 
 // ---------------- REGISTRO ----------------
 if ($accion === 'registro') {
     if ($usuario === '' || $clave === '' || $correo === '') {
-        echo json_encode(['success' => false, 'message' => 'Completa todos los campos.']);
-        exit;
+        responder(400, ['success' => false, 'message' => 'Completa todos los campos.']);
     } elseif (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $usuario)) {
-        echo json_encode(['success' => false, 'message' => 'El usuario debe tener de 3 a 30 caracteres (letras, números o guion bajo).']);
-        exit;
+        responder(400, ['success' => false, 'message' => 'El usuario debe tener 3-30 caracteres (letras, números, _).']);
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($correo) > 120) {
-        echo json_encode(['success' => false, 'message' => 'Escribe un correo válido.']);
-        exit;
+        responder(400, ['success' => false, 'message' => 'Correo inválido.']);
     } elseif (strlen($clave) <= 6) {
-        echo json_encode(['success' => false, 'message' => 'La contraseña debe tener más de 6 caracteres.']);
-        exit;
+        responder(400, ['success' => false, 'message' => 'La contraseña debe tener más de 6 caracteres.']);
     } else {
         try {
             $stmt = $pdo->prepare(
-                    'INSERT INTO usuarios (usuario, correo, contrasena_hash)
-                     VALUES (:usuario, :correo, :hash)'
-                );
+                'INSERT INTO usuarios (usuario, correo, contrasena_hash)
+                 VALUES (:usuario, :correo, :hash)'
+            );
             $stmt->execute([
-                    ':usuario' => $usuario,
-                    ':correo'  => $correo,
-                    ':hash'    => password_hash($clave, PASSWORD_DEFAULT), // contraseña cifrada
+                ':usuario' => $usuario,
+                ':correo'  => $correo,
+                ':hash'    => password_hash($clave, PASSWORD_DEFAULT),
             ]);
 
-            echo json_encode(['success' => true, 'message' => '¡Cuenta creada con éxito! Ahora inicia sesión.']);
-            exit;
+            responder(200, ['success' => true, 'message' => '¡Cuenta creada! Inicia sesión.']);
 
-        }catch (PDOException $ex) {
-            if ($ex->getCode() === '23000') { // violación de UNIQUE
-                echo json_encode(['success' => false, 'message' => 'Ese usuario o correo ya está registrado.']);
-            }else{
-                echo json_encode(['success' => false, 'message' => 'Ocurrió un error en el servidor.']);
+        } catch (PDOException $ex) {
+            if ($ex->getCode() === '23000') {
+                responder(409, ['success' => false, 'message' => 'Usuario o correo ya registrado.']);
             }
-            exit;
+            error_log($ex->getMessage());
+            responder(500, ['success' => false, 'message' => 'Error del servidor.']);
         }
     }
+}
 
 // ---------------- INICIO DE SESIÓN ----------------
-}else{
+else {
     if ($usuario === '' || $clave === '') {
-        echo json_encode(['success' => false, 'message' => 'Completa el usuario y la contraseña.']);
-        exit;
+        responder(400, ['success' => false, 'message' => 'Usuario y contraseña requeridos.']);
     }
-    
+
     $stmt = $pdo->prepare(
-        'SELECT id, usuario, contrasena_hash FROM usuarios WHERE usuario = :usuario');
+        'SELECT id, usuario, contrasena_hash FROM usuarios WHERE usuario = :usuario'
+    );
     $stmt->execute([':usuario' => $usuario]);
     $fila = $stmt->fetch();
 
     if ($fila && password_verify($clave, $fila['contrasena_hash'])) {
-        session_regenerate_id(true); // nuevo ID de sesión (evita session fixation)
+        session_regenerate_id(true);
         $_SESSION['usuario_id'] = (int) $fila['id'];
-        $_SESSION['usuario']    = $fila['usuario'];
-                
-        echo json_encode(['success' => true]);
-        exit;
+        $_SESSION['usuario'] = $fila['usuario'];
+
+        responder(200, ['success' => true, 'redirect' => 'index.php']);
     }
-        
-    // Mismo mensaje si falla el usuario o la contraseña (no revela cuál)
-    echo json_encode(['success' => false, 'message' => 'Usuario o contraseña incorrectos.']);
-    exit;
+
+    responder(401, ['success' => false, 'message' => 'Usuario o contraseña incorrectos.']);
 }
-?>

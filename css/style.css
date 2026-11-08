@@ -1,0 +1,836 @@
+/* ==========================================================
+   STYLE.CSS - Estilos unificados para Tikray
+   Combina: principal.css + login.css + search + notifications
+   ========================================================== */
+
+/* ---------- Colores y medidas (cambiar aquí cambia todo) ---------- */
+:root {
+    --fondo: #f5f7fa;
+    --tarjeta: #ffffff;
+    --texto: #14171a;
+    --texto-suave: #657786;
+    --borde: #e6ecf0;
+    --azul: #1d9bf0;
+    --azul-oscuro: #1a8cd8;
+    --rosa: #f91880;
+    --amarillo: #e69500;
+    --rojo: #d93025;
+    --radio: 14px;
+    --sombra: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+input, textarea {
+    font-family: inherit;
+}
+
+/* Clase para esconder elementos (JavaScript la usa) */
+.oculto {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ==========================================================
+   LOGIN / REGISTRO (iniciosesion.html → backend/login.php)
+   ========================================================== */
+.tarjeta-login {
+    max-width: 380px;
+    margin: 80px auto 24px;
+    padding: 36px 32px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    text-align: center;
+}
+
+.logo-login {
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--azul);
+    margin-bottom: 6px;
+}
+
+.subtitulo-login {
+    color: var(--texto-suave);
+    margin-bottom: 28px;
+}
+
+.formulario-login {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.campo-login {
+    margin-bottom: 16px;
+}
+
+.campo-login label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.campo-login input {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.campo-login input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--azul);
+}
+
+.ayuda-login {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.mensaje-login {
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    color: var(--rojo);
+    text-align: center;
+}
+
+.boton-login {
+    width: 100%;
+    padding: 11px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.boton-azul {
+    margin-bottom: 10px;
+    background: var(--azul);
+    color: #ffffff;
+    border: 1px solid var(--azul);
+}
+
+.boton-azul:hover {
+    background: var(--azul-oscuro);
+}
+
+.boton-borde {
+    background: transparent;
+    color: var(--azul);
+    border: 1px solid var(--azul);
+}
+
+.boton-borde:hover {
+    background: rgba(29, 155, 240, 0.08);
+}
+
+.equipo {
+    max-width: 380px;
+    margin: 0 auto 40px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.equipo p:first-child {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+/* ==========================================================
+   LAYOUT PRINCIPAL (3 columnas: menu | feed | lateral)
+   ========================================================== */
+.contenedor {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* COLUMNA IZQUIERDA: MENÚ */
+.menu {
+    position: sticky;
+    top: 0;
+    width: 220px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.logo {
+    margin-bottom: 24px;
+    padding-left: 14px;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--azul);
+}
+
+.menu-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 24px;
+}
+
+.menu-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+}
+
+.menu-link:hover {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+}
+
+.menu-link.activo {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+    font-weight: 600;
+}
+
+.boton-postear {
+    width: 100%;
+    padding: 12px;
+    background: var(--azul);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.boton-postear:hover {
+    background: var(--azul-oscuro);
+}
+
+/* COLUMNA CENTRAL: FEED / BÚSQUEDA / NOTIFICACIONES */
+.feed,
+.feed-principal,
+.notificaciones {
+    flex: 1;
+    max-width: 600px;
+    min-width: 0;
+    margin: 24px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+}
+
+.feed-titulo {
+    padding: 16px 20px;
+    font-size: 1.15rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+/* ---------- Escribir un post nuevo ---------- */
+.nuevo-post {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.form-post {
+    flex: 1;
+}
+
+.form-post textarea {
+    width: 100%;
+    padding: 8px 0;
+    border: none;
+    resize: none;
+    background: transparent;
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 1.05rem;
+}
+
+.form-post textarea:focus {
+    outline: none;
+}
+
+.form-post-abajo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
+}
+
+.contador {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.contador.aviso {
+    color: var(--amarillo);
+}
+
+.contador.limite {
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+.boton-publicar {
+    padding: 8px 22px;
+    background: var(--azul);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.boton-publicar:hover {
+    background: var(--azul-oscuro);
+}
+
+.boton-publicar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.boton-publicar:disabled:hover {
+    background: var(--azul);
+}
+
+/* Avatar */
+.avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+}
+
+/* ---------- Lista de posts ---------- */
+.post {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.post:last-child {
+    border-bottom: none;
+}
+
+.post:hover {
+    background: #fafbfc;
+}
+
+.post-cuerpo {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+
+.nombre {
+    font-weight: 700;
+}
+
+.usuario,
+.tiempo {
+    color: var(--texto-suave);
+}
+
+.post-texto {
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+    word-wrap: break-word;
+}
+
+.post-botones {
+    display: flex;
+    gap: 24px;
+}
+
+.boton-accion {
+    padding: 4px 8px;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    border-radius: 999px;
+}
+
+.boton-accion:hover {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+}
+
+.boton-like:hover,
+.boton-like.activo {
+    color: var(--rosa);
+}
+
+.boton-like:hover {
+    background: rgba(249, 24, 128, 0.1);
+}
+
+/* Mensaje de error post */
+.mensaje-post {
+    padding: 8px 20px;
+    font-size: 0.85rem;
+    color: var(--rojo);
+}
+
+/* Sin posts */
+.sin-posts {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--texto-suave);
+}
+
+/* ==========================================================
+   BÚSQUEDA (tikray-search.html)
+   ========================================================== */
+.app-contenedor {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.buscador-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.formulario-busqueda-central {
+    display: flex;
+    gap: 8px;
+}
+
+.formulario-busqueda-central input {
+    flex: 1;
+    padding: 10px 16px;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    font-size: 1rem;
+}
+
+.formulario-busqueda-central input:focus {
+    outline: none;
+    border-color: var(--azul);
+    background: #fff;
+}
+
+.filtros-busqueda {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--borde);
+    overflow-x: auto;
+}
+
+.filtro-btn {
+    padding: 6px 16px;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.filtro-btn:hover,
+.filtro-btn.activo {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+}
+
+.filtro-btn.activo {
+    font-weight: 600;
+}
+
+.timeline-resultados {
+    padding: 0;
+}
+
+.resultado-usuario-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.resultado-usuario-card:hover {
+    background: #fafbfc;
+}
+
+.info-usuario-buscado {
+    flex: 1;
+    min-width: 0;
+}
+
+.info-usuario-buscado .nombre {
+    font-weight: 700;
+}
+
+.info-usuario-buscado .usuario {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+.bio-corta {
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.btn-seguir {
+    padding: 6px 16px;
+    background: var(--azul);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.btn-seguir:hover {
+    background: var(--azul-oscuro);
+}
+
+.btn-seguir.siguiendo {
+    background: transparent;
+    color: var(--azul);
+    border: 1px solid var(--azul);
+}
+
+/* ==========================================================
+   NOTIFICACIONES (tikraynoti.html)
+   ========================================================== */
+.noti-princ {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.noti-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.noti-tab {
+    padding: 8px 16px;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    border-radius: 999px;
+}
+
+.noti-tab:hover,
+.noti-tab.activo {
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--azul);
+}
+
+.noti-tab.activo {
+    font-weight: 600;
+}
+
+.noti-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.noti-item:last-child {
+    border-bottom: none;
+}
+
+.noti-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+}
+
+.noti-contenido {
+    flex: 1;
+    min-width: 0;
+}
+
+.noti-contenido .nombre {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.noti-contenido .usuario {
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+}
+
+.noti-contenido .tiempo {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+.noti-texto {
+    margin-top: 4px;
+    font-size: 0.9rem;
+}
+
+.noti-vacia {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--texto-suave);
+}
+
+/* ==========================================================
+   COLUMNA DERECHA: BUSCADOR Y TENDENCIAS / SUGERENCIAS
+   ========================================================== */
+.lateral,
+.barra-derecha {
+    position: sticky;
+    top: 0;
+    width: 280px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.buscador {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 11px 16px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    font-size: 0.95rem;
+}
+
+.buscador:focus {
+    outline: none;
+    border-color: var(--azul);
+}
+
+.tendencias,
+.tarjeta-widget {
+    padding: 16px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    margin-bottom: 16px;
+}
+
+.tendencias h3,
+.tarjeta-widget h3 {
+    padding: 0 16px 10px;
+    font-size: 1.1rem;
+}
+
+.tendencia,
+.tendencia-item {
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.tendencia:hover,
+.tendencia-item:hover {
+    background: var(--fondo);
+}
+
+.tendencia small,
+.tendencia-item small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.tendencia p,
+.tendencia-item p {
+    font-weight: 700;
+}
+
+.sugerencia-usuario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+}
+
+.avatar-sugerencia {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+}
+
+.sugerencia-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.sugerencia-info .nombre {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.sugerencia-info .usuario {
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+}
+
+/* ==========================================================
+   PERFIL
+   ========================================================== */
+.perfil-cabecera {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.perfil-cabecera .avatar {
+    width: 80px;
+    height: 80px;
+}
+
+.perfil-info h3 {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+
+.perfil-info p {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+/* ==========================================================
+   PANTALLAS CHICAS (RESPONSIVE)
+   ========================================================== */
+@media (max-width: 960px) {
+    .lateral,
+    .barra-derecha {
+        display: none;
+    }
+}
+
+@media (max-width: 680px) {
+    .contenedor,
+    .app-contenedor {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 0 10px;
+    }
+
+    .menu {
+        position: static;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 4px;
+    }
+
+    .logo,
+    .logo-login {
+        margin: 0;
+        padding: 0;
+        font-size: 1.3rem;
+    }
+
+    .menu-lista {
+        flex-direction: row;
+        gap: 0;
+        margin: 0;
+    }
+
+    .menu-link {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .boton-postear {
+        display: none;
+    }
+
+    .feed,
+    .feed-principal,
+    .notificaciones {
+        max-width: none;
+        margin: 8px 0 24px;
+    }
+
+    .tarjeta-login {
+        margin: 40px 16px 24px;
+        padding: 28px 22px;
+    }
+
+    .filtros-busqueda {
+        padding: 8px 12px;
+    }
+
+    .filtro-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}

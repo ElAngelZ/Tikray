@@ -9,7 +9,7 @@ if ($idPerfil === null || $idPerfil === false) {
 }
 
 // Datos del usuario del perfil
-$stmt = $pdo->prepare('SELECT id, usuario, creado_en FROM usuarios WHERE id = :id');
+$stmt = $pdo->prepare('SELECT id, usuario, avatar_url, creado_en FROM usuarios WHERE id = :id');
 $stmt->execute([':id' => $idPerfil]);
 $perfil = $stmt->fetch();
 
@@ -20,8 +20,9 @@ if (!$perfil) {
 
 // Solo los posts de ese usuario (mismo JOIN del feed + WHERE)
 $sql = "SELECT p.id, p.texto, p.creado_en,
-               u.id      AS autor_id,
-               u.usuario AS autor,
+               u.id           AS autor_id,
+               u.usuario      AS autor,
+               u.avatar_url   AS avatar_url,
                (SELECT COUNT(*) FROM likes l       WHERE l.post_id = p.id) AS total_likes,
                (SELECT COUNT(*) FROM comentarios c WHERE c.post_id = p.id) AS total_comentarios,
                EXISTS (SELECT 1 FROM likes l2
@@ -35,6 +36,21 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([':yo' => $_SESSION['usuario_id'], ':id' => $idPerfil]);
 $posts = $stmt->fetchAll();
 
+// Contar seguidores
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM seguidores WHERE seguido_id = :id');
+$stmt->execute([':id' => $idPerfil]);
+$totalSeguidores = (int) $stmt->fetchColumn();
+
+// Contar a quién sigue
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM seguidores WHERE seguidor_id = :id');
+$stmt->execute([':id' => $idPerfil]);
+$totalSiguiendo = (int) $stmt->fetchColumn();
+
+// Verificar si el usuario actual sigue a este perfil
+$stmt = $pdo->prepare('SELECT 1 FROM seguidores WHERE seguidor_id = :yo AND seguido_id = :id');
+$stmt->execute([':yo' => $_SESSION['usuario_id'], ':id' => $idPerfil]);
+$yaSigo = (bool) $stmt->fetchColumn();
+
 $esMiPerfil = ($idPerfil === $_SESSION['usuario_id']);
 ?>
 <!DOCTYPE html>
@@ -44,7 +60,7 @@ $esMiPerfil = ($idPerfil === $_SESSION['usuario_id']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf" content="<?= e(csrf_token()) ?>">
     <title>@<?= e($perfil['usuario']) ?> - Tikray</title>
-    <link rel="stylesheet" href="principal.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -56,11 +72,18 @@ $esMiPerfil = ($idPerfil === $_SESSION['usuario_id']);
             <h2 class="feed-titulo">Perfil</h2>
 
             <section class="perfil-cabecera">
-                <div class="avatar"></div>
-                <div>
+                <img src="../<?= e($perfil['avatar_url'] ?: 'img/avatar.png') ?>" alt="Avatar" class="avatar" style="width: 80px; height: 80px;">
+                <div class="perfil-info">
                     <h3>@<?= e($perfil['usuario']) ?><?= $esMiPerfil ? ' (tú)' : '' ?></h3>
                     <p>Se unió el <?= e(date('d/m/Y', strtotime($perfil['creado_en']))) ?>
-                       · <?= count($posts) ?> publicaciones</p>
+                       · <?= count($posts) ?> publicaciones
+                       · <?= $totalSeguidores ?> seguidores
+                       · <?= $totalSiguiendo ?> siguiendo</p>
+                    <?php if (!$esMiPerfil): ?>
+                        <button type="button" class="btn-seguir<?= $yaSigo ? ' siguiendo' : '' ?>" id="btn-seguir" data-user-id="<?= $idPerfil ?>">
+                            <?= $yaSigo ? 'Siguiendo' : 'Seguir' ?>
+                        </button>
+                    <?php endif; ?>
                 </div>
             </section>
 
@@ -81,6 +104,6 @@ $esMiPerfil = ($idPerfil === $_SESSION['usuario_id']);
 
     </div>
 
-    <script src="principal.js"></script>
+    <script src="../js/perfil.js"></script>
 </body>
 </html>

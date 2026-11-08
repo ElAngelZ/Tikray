@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notificaciones - Tikray</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <!-- Contenedor de las 3 columnas -->
@@ -14,44 +14,37 @@
         <nav class="menu">
             <h1 class="logo">Tikray</h1>
             <ul class="menu-lista">
-                <li><a href="tikrayprinc.html" class="menu-link">Inicio</a></li>
+                <li><a href="backend/index.php" class="menu-link">Inicio</a></li>
                 <li><a href="tikray-search.html" class="menu-link">Explorar</a></li>
-                <li><a href="tikraynoti.html" class="menu-link">Notificaciones</a></li>
-                <li><a href="#" class="menu-link">Perfil</a></li>
+                <li><a href="tikraynoti.html" class="menu-link activo">Notificaciones</a></li>
+                <li><a href="backend/perfil.php" class="menu-link">Perfil</a></li>
             </ul>
             <button type="button" class="boton-postear" id="boton-postear">Postear</button>
         </nav>
 
-        <!-- COLUMNA CENTRAL: notificaciones iaiaayeyeyeye-->
+        <!-- COLUMNA CENTRAL: notificaciones -->
         <main class="notificaciones">
 
-            <h2 class="feed-titulo">Inicio</h2>
+            <h2 class="feed-titulo">Notificaciones</h2>
 
-            <!-- Aqui van las notificaciones eda siono yarbisketeibadesir -->
             <section class="noti-princ">
-                <div class="partes-notif"></div>
-                    <button type="submit" id="todas">Todas</button>
-                    <button type="submit" id="menciones">Menciones</button>
-
-                <!--Aqui estan las notis, deberian de aparecer cada que llegan ihhhhh ahhhhh-->
-                <div class="noti-todas">
-                    <p>Nueva publicacion</p>
-                    <img src="jose_torres.jpg" alt="Avatar" class="avatar" width="40" height="40">
-                    <div class="post-cuerpo">
-                        <div class="post-datos">
-                            <span class="nombre">Joseph Towers</span>
-                            <span class="usuario">@bembembereberebereyo</span>
-                            <span class="tiempo">· 2h</span>
-                        </div>
-                        <p class="post-texto">¿No se saben la nueva?, ahora esta red va a estar de poca, ¿No se saben la nueva que descongelaron un mamut? y que el mamut trae el virus del zombie y ahorita va a empezar</p>
-                    </div>
+                <div class="noti-tabs">
+                    <button type="button" class="noti-tab activo" data-tab="todas">Todas</button>
+                    <button type="button" class="noti-tab" data-tab="menciones">Menciones</button>
                 </div>
-                <!--Esta deberia de estar oculta hasta que se presione el botón-->
-                <div class="noti_menciones">
 
+                <!-- Panel: Todas las notificaciones -->
+                <div class="noti-panel" id="panel-todas">
+                    <p class="noti-vacia">No hay notificaciones aún</p>
+                </div>
+
+                <!-- Panel: Menciones (oculto inicialmente) -->
+                <div class="noti-panel oculto" id="panel-menciones">
+                    <p class="noti-vacia">No hay menciones aún</p>
                 </div>
             </section>
         </main>
+
         <!-- COLUMNA DERECHA: buscador y tendencias -->
         <aside class="lateral">
             <input type="text" class="buscador" id="buscador" placeholder="Buscar en la red...">
@@ -59,9 +52,9 @@
             <div class="tendencias">
                 <h3>Qué está pasando</h3>
                 <div class="tendencia">
-                    <small>tema x</small>
+                    <small>Tecnología · Tendencia</small>
                     <p>#chikilin</p>
-                    <small>un chingo de posts</small>
+                    <small>12.5K posts</small>
                 </div>
                 <div class="tendencia">
                     <small>Videojuegos · Tendencia</small>
@@ -72,5 +65,7 @@
         </aside>
 
     </div>
+
+    <script src="js/notificaciones.js"></script>
 </body>
 </html>

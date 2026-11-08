@@ -4,7 +4,7 @@
 --  Uso: importar desde phpMyAdmin o con:
 --       mysql -u root < tikray.sql
 --
---  Contiene: 5 tablas, 1 vista y datos de ejemplo.
+--  Contiene: 6 tablas, 1 vista y datos de ejemplo.
 -- ==========================================================
 
 -- Modo estricto: si un dato no cabe o no es válido, MySQL da ERROR
@@ -30,14 +30,17 @@ USE tikray;
 --  - usuario y correo son UNIQUE: la base impide duplicados.
 --  - contrasena_hash guarda la contraseña CIFRADA (password_hash
 --    de PHP, 60 caracteres). Nunca se guarda la contraseña real.
+--  - avatar_url: ruta opcional a imagen de perfil
 -- ==========================================================
 CREATE TABLE usuarios (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     usuario         VARCHAR(30)  NOT NULL UNIQUE,
     correo          VARCHAR(120) NOT NULL UNIQUE,
     contrasena_hash VARCHAR(255) NOT NULL,
+    avatar_url      VARCHAR(255) NULL DEFAULT NULL,
     creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE = InnoDB;
+
 
 -- ==========================================================
 --  2. POSTS
@@ -60,6 +63,7 @@ CREATE TABLE posts (
 
     INDEX idx_posts_fecha (creado_en)
 ) ENGINE = InnoDB;
+
 
 -- ==========================================================
 --  3. LIKES
@@ -85,6 +89,7 @@ CREATE TABLE likes (
         ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+
 -- ==========================================================
 --  4. COMENTARIOS
 --  Respuestas a un post (botón 💬 del feed).
@@ -107,8 +112,34 @@ CREATE TABLE comentarios (
     INDEX idx_comentarios_post (post_id)
 ) ENGINE = InnoDB;
 
+
 -- ==========================================================
---  5. SESIONES
+--  5. SEGUIDORES
+--  Relación usuario -> sigue a usuario
+--  - PK compuesta evita duplicados
+--  - No auto-seguir (CHECK)
+-- ==========================================================
+CREATE TABLE seguidores (
+    seguidor_id INT UNSIGNED NOT NULL,
+    seguido_id  INT UNSIGNED NOT NULL,
+    creado_en   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (seguidor_id, seguido_id),
+
+    CONSTRAINT fk_seg_seguidor
+        FOREIGN KEY (seguidor_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_seg_seguido
+        FOREIGN KEY (seguido_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT chk_no_autoseguir CHECK (seguidor_id != seguido_id)
+) ENGINE = InnoDB;
+
+
+-- ==========================================================
+--  6. SESIONES
 --  "Quién está conectado". Cuando alguien inicia sesión, PHP
 --  genera un token aleatorio y lo guarda aquí; el navegador lo
 --  manda en una cookie. Al cerrar sesión, se borra la fila.
@@ -130,6 +161,7 @@ CREATE TABLE sesiones (
     INDEX idx_sesiones_usuario (usuario_id)
 ) ENGINE = InnoDB;
 
+
 -- ==========================================================
 --  VISTA: vista_posts
 --  Junta posts + autor + contadores en una sola "tabla virtual".
@@ -141,8 +173,9 @@ SELECT
     p.id,
     p.texto,
     p.creado_en,
-    u.id      AS usuario_id,
-    u.usuario AS autor,
+    u.id           AS usuario_id,
+    u.usuario      AS autor,
+    u.avatar_url   AS avatar_url,
     (SELECT COUNT(*) FROM likes       l WHERE l.post_id = p.id) AS total_likes,
     (SELECT COUNT(*) FROM comentarios c WHERE c.post_id = p.id) AS total_comentarios
 FROM posts p
@@ -155,9 +188,9 @@ ORDER BY p.creado_en DESC;
 --  Contraseña de los dos usuarios de prueba: 123456
 --  (guardada cifrada, por eso se ve rara)
 -- ==========================================================
-INSERT INTO usuarios (usuario, correo, contrasena_hash) VALUES
-('joseph', 'joseph@tikray.com', '$2y$10$kbAjWBxEwgetOMWqmks5Z.dFmdiBg9p1t.okSCPjqzuoxV2ucqiMG'),
-('ana',    'ana@tikray.com',    '$2y$10$JSX4Z4JbAAYyLBoWVztkiuyu8mNwn2oOPUJqzf5XG3vv2n1abP9l2');
+INSERT INTO usuarios (usuario, correo, contrasena_hash, avatar_url) VALUES
+('joseph', 'joseph@tikray.com', '$2y$10$kbAjWBxEwgetOMWqmks5Z.dFmdiBg9p1t.okSCPjqzuoxV2ucqiMG', 'img/jose_torres.jpg'),
+('ana',    'ana@tikray.com',    '$2y$10$JSX4Z4JbAAYyLBoWVztkiuyu8mNwn2oOPUJqzf5XG3vv2n1abP9l2', 'img/alex.jpg');
 
 INSERT INTO posts (usuario_id, texto) VALUES
 (1, '¿No se saben la nueva? Descongelaron un mamut y dicen que trae el virus del zombie. Ya empezó.'),
@@ -170,3 +203,7 @@ INSERT INTO likes (usuario_id, post_id) VALUES
 INSERT INTO comentarios (post_id, usuario_id, texto) VALUES
 (1, 2, 'Chikilin es puto'),
 (2, 1, 'Totalmente de acuerdo.');
+
+-- Seguidores de ejemplo: ana sigue a joseph
+INSERT INTO seguidores (seguidor_id, seguido_id) VALUES
+(2, 1);

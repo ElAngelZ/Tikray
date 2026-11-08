@@ -4,44 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión - Tikray</title>
-    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
     <!-- Tarjeta central -->
-    <main class="tarjeta">
-        <h1 class="logo">TIKRAY</h1>
-        <p class="subtitulo" id="subtitulo">Inicia sesión o regístrate</p>
-        <form class="formulario" id="formulario" novalidate>
+    <main class="tarjeta-login">
+        <h1 class="logo-login">TIKRAY</h1>
+        <p class="subtitulo-login" id="subtitulo">Inicia sesión o regístrate</p>
+        <form class="formulario-login" id="formulario" novalidate>
 
-            <div class="campo">
+            <div class="campo-login">
                 <label for="usuario">Usuario:</label>
-                <input type="text" id="usuario" name="usuario" required>
+                <input type="text" id="usuario" name="usuario" required autocomplete="username">
             </div>
 
             <!-- Solo se muestra cuando se está registrando -->
-            <div class="campo oculto" id="campo-correo">
+            <div class="campo-login oculto" id="campo-correo">
                 <label for="correo">Correo:</label>
-                <input type="email" id="correo" name="correo">
+                <input type="email" id="correo" name="correo" autocomplete="email">
             </div>
 
-            <div class="campo">
+            <div class="campo-login">
                 <label for="contrasena">Contraseña:</label>
-                <input type="password" id="contrasena" name="contrasena" required>
+                <input type="password" id="contrasena" name="contrasena" required autocomplete="current-password">
             </div>
 
-            <div class="campo oculto" id="campo-verif-contrasena">
+            <div class="campo-login oculto" id="campo-verif-contrasena">
                 <label for="verifContrasena">Repetir contraseña:</label>
-                <input type="password" id="verifContrasena" name="verifContrasena">
-                <p class="ayuda oculto" id="ayuda">La contraseña debe tener más de 6 caracteres</p>
+                <input type="password" id="verifContrasena" name="verifContrasena" autocomplete="new-password">
+                <p class="ayuda-login" id="ayuda">La contraseña debe tener más de 6 caracteres</p>
             </div>
 
             <!-- Aquí aparecen los errores -->
-            <p class="mensaje oculto" id="mensaje"></p>
+            <p class="mensaje-login oculto" id="mensaje"></p>
 
-            <button type="submit" class="boton boton-azul" id="boton-entrar">Iniciar sesión</button>
-            <button type="button" class="boton boton-borde" id="boton-cambiar">Registrarse</button>
+            <button type="submit" class="boton-login boton-azul" id="boton-entrar">Iniciar sesión</button>
+            <button type="button" class="boton-login boton-borde" id="boton-cambiar">Registrarse</button>
 
         </form>
     </main>

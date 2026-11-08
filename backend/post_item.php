@@ -1,5 +1,5 @@
 <article class="post">
-    <div class="avatar"></div>
+    <img src="../<?= e($post['avatar_url'] ?: 'img/avatar.png') ?>" alt="Avatar" class="avatar">
     <div class="post-cuerpo">
         <div class="post-datos">
             <a class="nombre" href="perfil.php?id=<?= (int) $post['autor_id'] ?>"><?= e($post['autor']) ?></a>

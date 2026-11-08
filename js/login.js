@@ -1,8 +1,7 @@
 /* ==========================================================
    LOGIN.JS - Lógica de la pantalla de inicio de sesión
    Archivo HTML: iniciosesion.html
-
-   (Todavía no hay base de datos: CUALQUIER DATO VÁLIDO ENTRA SIN VERIFICAR)
+   Backend: backend/login.php
    ========================================================== */
 
 const formulario = document.getElementById('formulario');
@@ -23,7 +22,6 @@ const botonCambiar = document.getElementById('boton-cambiar');
 // true = se está registrando, false = está iniciando sesión
 let enRegistro = false;
 
-
 // Mensajes de error
 function mostrarError(texto) {
     mensaje.textContent = texto;
@@ -34,7 +32,6 @@ function ocultarError() {
     mensaje.textContent = '';
     mensaje.classList.add('oculto');
 }
-
 
 // Cambiar entre iniciar sesión y registrarse
 function cambiarModo() {
@@ -58,7 +55,6 @@ function cambiarModo() {
     }
 }
 
-
 // Revisar datos
 function revisarDatos() {
     const textoUsuario = usuario.value.trim();
@@ -72,12 +68,16 @@ function revisarDatos() {
 
     // Estas reglas solo aplican al registrarse
     if (enRegistro) {
-        if (textoUsuario.length < 3) {
-            return 'El usuario debe tener al menos 3 caracteres.';
+        if (textoUsuario.length < 3 || textoUsuario.length > 30) {
+            return 'El usuario debe tener entre 3 y 30 caracteres.';
         }
 
-        const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //formato a cumplir de correo electrónico
-        if (!formatoCorreo.test(textoCorreo)) {
+        if (!/^[A-Za-z0-9_]+$/.test(textoUsuario)) {
+            return 'El usuario solo puede contener letras, números y guion bajo.';
+        }
+
+        const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!formatoCorreo.test(textoCorreo) || textoCorreo.length > 120) {
             return 'Escribe un correo válido.';
         }
 
@@ -95,7 +95,7 @@ function revisarDatos() {
 
 async function enviarDatos(formData) {
     try {
-        const respuesta = await fetch('phpRedSocial/login.php', {
+        const respuesta = await fetch('backend/login.php', {
             method: 'POST',
             body: formData
         });
@@ -112,7 +112,7 @@ async function enviarDatos(formData) {
 botonCambiar.addEventListener('click', cambiarModo);
 
 formulario.addEventListener('submit', async function (evento) {
-    evento.preventDefault(); // evita que se recargue la página
+    evento.preventDefault();
     ocultarError();
 
     const error = revisarDatos();
@@ -121,23 +121,22 @@ formulario.addEventListener('submit', async function (evento) {
         return;
     }
 
-    const formData = new FormData(formulario); //Empaqueta datos del formulario
+    const formData = new FormData(formulario);
 
-    if (enRegistro) {
-        const resultado = await enviarDatos('phpRedSocial/login.php', formData);//cambiar según el archivo PHP
-        
-        if (resultado.success){
+    // Agregar acción (registro o login)
+    formData.append('accion', enRegistro ? 'registro' : 'login');
+
+    const resultado = await enviarDatos(formData);
+
+    if (resultado.success) {
+        if (enRegistro) {
             alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión');
             formulario.reset();
             cambiarModo();
-        }else
-            mostrarError(resultado.message);
-        
-    }else{
-        const resultado = await enviarDatos('backend/login_action.php', formData);
-        if (resultado.success) 
-            window.location.href = 'tikrayprinc.html'; // entra a la página principal
-        else
-            mostrarError(resultado.message);
+        } else {
+            window.location.href = 'backend/index.php';
+        }
+    } else {
+        mostrarError(resultado.message);
     }
 });

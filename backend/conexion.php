@@ -23,11 +23,11 @@ try {
     );
 } catch (PDOException $e) {
     error_log('Error de conexión: ' . $e->getMessage());
-    
+
     // 1. Avisamos al navegador que la respuesta será un JSON
     header('Content-Type: application/json');
     http_response_code(500);
-    
+
     // 2. Imprimimos un JSON limpio en lugar de texto plano
     echo json_encode(['success' => false, 'message' => 'No se pudo conectar a la base de datos.'
     ]);
@@ -41,6 +41,16 @@ session_set_cookie_params([
 ]);
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+}
+
+// Cargar datos de usuario en sesión si está logueado
+if (isset($_SESSION['usuario_id']) && !isset($_SESSION['avatar_url'])) {
+    $stmt = $pdo->prepare('SELECT avatar_url FROM usuarios WHERE id = :id');
+    $stmt->execute([':id' => $_SESSION['usuario_id']]);
+    $user = $stmt->fetch();
+    if ($user) {
+        $_SESSION['avatar_url'] = $user['avatar_url'];
+    }
 }
 
 // ---------- Funciones de ayuda ----------
