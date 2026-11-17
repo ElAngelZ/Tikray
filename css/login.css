@@ -5,16 +5,20 @@
 
 /* ---------- Colores y medidas (cambiar aquí cambia todo) ---------- */
 :root {
-    --fondo: #f5f7fa;
+    --fondo: #f5f5f7;
     --tarjeta: #ffffff;
-    --texto: #14171a;
-    --texto-suave: #657786;
-    --borde: #e6ecf0;
-    --azul: #1d9bf0;
-    --azul-oscuro: #1a8cd8;
+    --texto: #1d1d1f;
+    --texto-suave: #6e6e73;
+    --borde: #e8e8ed;
+    --lila: #9378f0;
+    --lila-oscuro: #7c5ce6;
+    --lila-texto: #6f4fd8;
+    --lila-claro: rgba(147, 120, 240, 0.14);
+    --lila-aro: rgba(147, 120, 240, 0.45);
     --rojo: #d93025;
-    --radio: 14px;
-    --sombra: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --radio: 18px;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    --rapido: 0.18s cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* ---------- Base ---------- */
@@ -25,16 +29,22 @@
 }
 
 body {
-    font-family: "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, Arial, sans-serif;
     background: var(--fondo);
     color: var(--texto);
-    line-height: 1.5;
+    line-height: 1.47;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
 button {
     font-family: inherit;
     cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--lila-aro);
+    outline-offset: 2px;
 }
 
 /* Clase para esconder elementos (JavaScript la usa) */
@@ -55,15 +65,16 @@ button {
 }
 
 .logo {
-    font-size: 2rem;
-    letter-spacing: 3px;
-    color: var(--azul);
     margin-bottom: 6px;
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--lila-texto);
 }
 
 .subtitulo {
-    color: var(--texto-suave);
     margin-bottom: 28px;
+    color: var(--texto-suave);
 }
 
 /* ---------- Formulario ---------- */
@@ -79,24 +90,28 @@ button {
 
 .campo label {
     display: block;
+    margin-bottom: 6px;
     font-size: 0.85rem;
     font-weight: 600;
-    margin-bottom: 6px;
 }
 
 .campo input {
     width: 100%;
     padding: 11px 14px;
     background: var(--fondo);
-    border: 1px solid var(--borde);
-    border-radius: 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--texto);
+    font-family: inherit;
     font-size: 0.95rem;
+    transition: background var(--rapido), border-color var(--rapido), box-shadow var(--rapido);
 }
 
 .campo input:focus {
     outline: none;
     background: #ffffff;
-    border-color: var(--azul);
+    border-color: var(--lila);
+    box-shadow: 0 0 0 4px var(--lila-claro);
 }
 
 .ayuda {
@@ -115,31 +130,36 @@ button {
 /* ---------- Botones ---------- */
 .boton {
     width: 100%;
-    padding: 11px;
+    padding: 12px;
     border-radius: 999px;
     font-size: 0.95rem;
     font-weight: 600;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.boton:active {
+    transform: scale(0.97);
 }
 
 .boton-azul {
     margin-bottom: 10px;
-    background: var(--azul);
+    background: var(--lila);
     color: #ffffff;
-    border: 1px solid var(--azul);
+    border: 1px solid var(--lila);
 }
 
 .boton-azul:hover {
-    background: var(--azul-oscuro);
+    background: var(--lila-oscuro);
 }
 
 .boton-borde {
     background: transparent;
-    color: var(--azul);
-    border: 1px solid var(--azul);
+    color: var(--lila-texto);
+    border: 1px solid var(--lila);
 }
 
 .boton-borde:hover {
-    background: rgba(29, 155, 240, 0.08);
+    background: var(--lila-claro);
 }
 
 /* ---------- Integrantes del equipo ---------- */
@@ -152,10 +172,22 @@ button {
 }
 
 .equipo p:first-child {
-    font-weight: 600;
     margin-bottom: 4px;
+    font-weight: 600;
 }
 
+/* ---------- Accesibilidad ---------- */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+
+    .boton:active {
+        transform: none;
+    }
+}
+
+/* ---------- Celular ---------- */
 @media (max-width: 680px) {
     .tarjeta {
         margin: 40px 16px 24px;
