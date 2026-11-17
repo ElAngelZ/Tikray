@@ -1,0 +1,439 @@
+/* ==========================================================
+   NOTIFICACIONES.CSS - Estilos de la página de notificaciones
+   Archivo HTML: tikraynoti.html
+
+   Estructura de la página:
+   [ menu ]  [ notificaciones (centro) ]  [ lateral ]
+   ========================================================== */
+
+/* ---------- Colores y medidas (cambiar aquí cambia todo) ---------- */
+:root {
+    --fondo: #f5f5f7;
+    --tarjeta: #ffffff;
+    --texto: #1d1d1f;
+    --texto-suave: #6e6e73;
+    --borde: #e8e8ed;
+    --lila: #9378f0;
+    --lila-oscuro: #7c5ce6;
+    --lila-texto: #6f4fd8;
+    --lila-claro: rgba(147, 120, 240, 0.14);
+    --lila-aro: rgba(147, 120, 240, 0.45);
+    --radio: 18px;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    --rapido: 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.47;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--lila-aro);
+    outline-offset: 2px;
+}
+
+/* Clase para esconder elementos (JavaScript la usa) */
+.oculto {
+    display: none !important;
+}
+
+/* ---------- Contenedor de las 3 columnas ---------- */
+.contenedor {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* ==========================================================
+   COLUMNA IZQUIERDA: MENÚ
+   ========================================================== */
+.menu {
+    position: sticky;
+    top: 0;
+    width: 220px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.logo {
+    margin-bottom: 24px;
+    padding-left: 14px;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--lila-texto);
+}
+
+.menu-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 24px;
+}
+
+.menu-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    transition: background var(--rapido), color var(--rapido);
+}
+
+.menu-link:hover {
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+}
+
+/* Página actual (se puede poner class="menu-link activo") */
+.menu-link.activo {
+    font-weight: 700;
+    color: var(--lila-texto);
+}
+
+.boton-postear {
+    width: 100%;
+    padding: 12px;
+    background: var(--lila);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.boton-postear:hover {
+    background: var(--lila-oscuro);
+}
+
+.boton-postear:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================
+   COLUMNA CENTRAL: NOTIFICACIONES
+   ========================================================== */
+.notificaciones {
+    flex: 1;
+    max-width: 600px;
+    min-width: 0;
+    margin: 24px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+    overflow: clip; /* permite que el título se quede fijo al bajar */
+}
+
+/* Título translúcido que se queda arriba */
+.feed-titulo {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 16px 20px;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--borde);
+}
+
+/* ---------- Pestañas (Todas / Menciones) y lista ---------- */
+/* Dos columnas: arriba los 2 botones, abajo las notificaciones a lo ancho */
+.noti-princ {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* Div vacío que viene en el HTML: no ocupa lugar */
+.partes-notif {
+    display: none;
+}
+
+.noti-princ > button {
+    position: relative;
+    padding: 14px 12px;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.92rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--borde);
+    transition: background var(--rapido), color var(--rapido);
+}
+
+.noti-princ > button:hover {
+    background: var(--lila-claro);
+}
+
+.noti-princ > button.activo {
+    color: var(--texto);
+}
+
+/* Barrita lila debajo de la pestaña activa */
+.noti-princ > button.activo::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 44px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--lila);
+}
+
+.noti-todas,
+.noti_menciones {
+    grid-column: 1 / -1;
+}
+
+/* ---------- Una notificación ---------- */
+.noti-todas,
+.noti_menciones > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+    transition: background var(--rapido);
+}
+
+.noti-todas:hover,
+.noti_menciones > div:hover {
+    background: #fafafc;
+}
+
+/* Etiqueta de arriba: "Nueva publicacion" con puntito lila */
+.noti-todas > p:first-child,
+.noti_menciones > div > p:first-child {
+    flex-basis: 100%;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--lila-texto);
+}
+
+.noti-todas > p:first-child::before,
+.noti_menciones > div > p:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--lila);
+}
+
+/* ---------- Avatar y datos del post (mismos que en el inicio) ---------- */
+.avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+}
+
+.post-cuerpo {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+
+.nombre {
+    font-weight: 700;
+}
+
+.usuario,
+.tiempo {
+    color: var(--texto-suave);
+}
+
+.post-texto {
+    font-size: 0.98rem;
+    word-wrap: break-word;
+}
+
+/* ==========================================================
+   COLUMNA DERECHA: BUSCADOR Y TENDENCIAS
+   ========================================================== */
+.lateral {
+    position: sticky;
+    top: 0;
+    width: 280px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.buscador {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 11px 18px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+
+.buscador::placeholder {
+    color: var(--texto-suave);
+}
+
+.buscador:focus {
+    outline: none;
+    border-color: var(--lila);
+    box-shadow: 0 0 0 4px var(--lila-claro);
+}
+
+.tendencias {
+    padding: 16px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.tendencias h3 {
+    padding: 0 16px 10px;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+}
+
+.tendencia {
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background var(--rapido);
+}
+
+.tendencia:hover {
+    background: var(--fondo);
+}
+
+.tendencia small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.tendencia p {
+    font-weight: 700;
+}
+
+/* ==========================================================
+   ACCESIBILIDAD
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+
+    .boton-postear:active {
+        transform: none;
+    }
+}
+
+/* Si la persona pide menos transparencia, el título se vuelve sólido */
+@media (prefers-reduced-transparency: reduce) {
+    .feed-titulo {
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ==========================================================
+   PANTALLAS CHICAS
+   ========================================================== */
+
+/* Tablet: se esconde la columna derecha */
+@media (max-width: 960px) {
+    .lateral {
+        display: none;
+    }
+}
+
+/* Celular: el menú pasa arriba */
+@media (max-width: 680px) {
+    .contenedor {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 0 10px;
+    }
+
+    .menu {
+        position: static;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 4px;
+    }
+
+    .logo {
+        margin: 0;
+        padding: 0;
+        font-size: 1.3rem;
+    }
+
+    .menu-lista {
+        flex-direction: row;
+        gap: 0;
+        margin: 0;
+    }
+
+    .menu-link {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .boton-postear {
+        display: none;
+    }
+
+    .notificaciones {
+        max-width: none;
+        margin: 8px 0 24px;
+    }
+}

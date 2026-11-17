@@ -8,18 +8,22 @@
 
 /* ---------- Colores y medidas (cambiar aquí cambia todo) ---------- */
 :root {
-    --fondo: #f5f7fa;
+    --fondo: #f5f5f7;
     --tarjeta: #ffffff;
-    --texto: #14171a;
-    --texto-suave: #657786;
-    --borde: #e6ecf0;
-    --azul: #1d9bf0;
-    --azul-oscuro: #1a8cd8;
+    --texto: #1d1d1f;
+    --texto-suave: #6e6e73;
+    --borde: #e8e8ed;
+    --lila: #9378f0;
+    --lila-oscuro: #7c5ce6;
+    --lila-texto: #6f4fd8;
+    --lila-claro: rgba(147, 120, 240, 0.14);
+    --lila-aro: rgba(147, 120, 240, 0.45);
     --rosa: #f91880;
     --amarillo: #e69500;
     --rojo: #d93025;
-    --radio: 14px;
-    --sombra: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --radio: 18px;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    --rapido: 0.18s cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* ---------- Base ---------- */
@@ -30,11 +34,12 @@
 }
 
 body {
-    font-family: "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, Arial, sans-serif;
     background: var(--fondo);
     color: var(--texto);
-    line-height: 1.5;
+    line-height: 1.47;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -46,6 +51,12 @@ button {
     font-family: inherit;
     cursor: pointer;
     border: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--lila-aro);
+    outline-offset: 2px;
 }
 
 /* Clase para esconder elementos (JavaScript la usa) */
@@ -79,8 +90,9 @@ button {
     margin-bottom: 24px;
     padding-left: 14px;
     font-size: 1.6rem;
-    letter-spacing: 2px;
-    color: var(--azul);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--lila-texto);
 }
 
 .menu-lista {
@@ -96,25 +108,37 @@ button {
     padding: 10px 14px;
     border-radius: 999px;
     font-size: 1.05rem;
+    transition: background var(--rapido), color var(--rapido);
 }
 
 .menu-link:hover {
-    background: rgba(29, 155, 240, 0.1);
-    color: var(--azul);
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+}
+
+/* Página actual (se puede poner class="menu-link activo") */
+.menu-link.activo {
+    font-weight: 700;
+    color: var(--lila-texto);
 }
 
 .boton-postear {
     width: 100%;
     padding: 12px;
-    background: var(--azul);
+    background: var(--lila);
     color: #ffffff;
     font-size: 1rem;
     font-weight: 600;
     border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
 }
 
 .boton-postear:hover {
-    background: var(--azul-oscuro);
+    background: var(--lila-oscuro);
+}
+
+.boton-postear:active {
+    transform: scale(0.97);
 }
 
 /* ==========================================================
@@ -130,11 +154,21 @@ button {
     border-radius: var(--radio);
     box-shadow: var(--sombra);
     overflow: hidden;
+    overflow: clip; /* permite que el título se quede fijo al bajar */
 }
 
+/* Título translúcido que se queda arriba */
 .feed-titulo {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     padding: 16px 20px;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--borde);
 }
 
@@ -159,6 +193,10 @@ button {
     color: var(--texto);
     font-family: inherit;
     font-size: 1.05rem;
+}
+
+.form-post textarea::placeholder {
+    color: var(--texto-suave);
 }
 
 .form-post textarea:focus {
@@ -190,23 +228,29 @@ button {
 
 .boton-publicar {
     padding: 8px 22px;
-    background: var(--azul);
+    background: var(--lila);
     color: #ffffff;
     font-weight: 600;
     border-radius: 999px;
+    transition: background var(--rapido), opacity var(--rapido), transform 0.1s ease-out;
 }
 
 .boton-publicar:hover {
-    background: var(--azul-oscuro);
+    background: var(--lila-oscuro);
+}
+
+.boton-publicar:active {
+    transform: scale(0.97);
 }
 
 .boton-publicar:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
 }
 
 .boton-publicar:disabled:hover {
-    background: var(--azul);
+    background: var(--lila);
 }
 
 /* ---------- Avatar (foto de perfil redonda) ---------- */
@@ -225,6 +269,7 @@ button {
     gap: 12px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--borde);
+    transition: background var(--rapido);
 }
 
 .post:last-child {
@@ -232,7 +277,7 @@ button {
 }
 
 .post:hover {
-    background: #fafbfc;
+    background: #fafafc;
 }
 
 .post-cuerpo {
@@ -274,11 +319,16 @@ button {
     color: var(--texto-suave);
     font-size: 0.9rem;
     border-radius: 999px;
+    transition: background var(--rapido), color var(--rapido), transform 0.1s ease-out;
 }
 
 .boton-accion:hover {
-    background: rgba(29, 155, 240, 0.1);
-    color: var(--azul);
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+}
+
+.boton-accion:active {
+    transform: scale(0.94);
 }
 
 /* El botón de like es rosa */
@@ -305,16 +355,24 @@ button {
 .buscador {
     width: 100%;
     margin-bottom: 16px;
-    padding: 11px 16px;
+    padding: 11px 18px;
     background: var(--tarjeta);
     border: 1px solid var(--borde);
     border-radius: 999px;
+    color: var(--texto);
+    font-family: inherit;
     font-size: 0.95rem;
+    transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+
+.buscador::placeholder {
+    color: var(--texto-suave);
 }
 
 .buscador:focus {
     outline: none;
-    border-color: var(--azul);
+    border-color: var(--lila);
+    box-shadow: 0 0 0 4px var(--lila-claro);
 }
 
 .tendencias {
@@ -328,11 +386,13 @@ button {
 .tendencias h3 {
     padding: 0 16px 10px;
     font-size: 1.1rem;
+    letter-spacing: -0.01em;
 }
 
 .tendencia {
     padding: 10px 16px;
     cursor: pointer;
+    transition: background var(--rapido);
 }
 
 .tendencia:hover {
@@ -347,6 +407,46 @@ button {
 
 .tendencia p {
     font-weight: 700;
+}
+
+/* ==========================================================
+   INTEGRANTES DEL EQUIPO (el footer que está comentado en el HTML)
+   ========================================================== */
+.equipo {
+    max-width: 380px;
+    margin: 0 auto 40px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.equipo p:first-child {
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+/* ==========================================================
+   ACCESIBILIDAD
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+
+    .boton-postear:active,
+    .boton-publicar:active,
+    .boton-accion:active {
+        transform: none;
+    }
+}
+
+/* Si la persona pide menos transparencia, el título se vuelve sólido */
+@media (prefers-reduced-transparency: reduce) {
+    .feed-titulo {
+        background: #ffffff;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
 
 /* ==========================================================
