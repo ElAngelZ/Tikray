@@ -18,9 +18,9 @@
                 <li><a href="tikrayprinc.html" class="menu-link">Inicio</a></li>
                 <li><a href="tikray-search.html" class="menu-link">Explorar</a></li>
                 <li><a href="tikraynoti.html" class="menu-link">Notificaciones</a></li>
-                <li><a href="#" class="menu-link">Perfil</a></li>
+                <li><a href="tikrayperfil.html" class="menu-link">Perfil</a></li>
             </ul>
-            <button type="button" class="boton-postear" id="boton-postear">Postear</button>
+            <button type="button" class="boton-cerrar_sesion" id="boton-cerrar_sesion">Cerrar sesión</button>
         </nav>
 
         <!-- 2. SECCIÓN CENTRAL (CAMBIA: Vista exclusiva de Búsqueda y Resultados) -->
@@ -41,20 +41,13 @@
                 </form>
             </header>
 
-            <!-- Pestañas de filtrado de búsqueda (Tendencias, Usuarios, Media, etc.) -->
-            <nav class="filtros-busqueda">
-                <button class="filtro-btn activo">Para ti</button>
-                <button class="filtro-btn">Tendencias</button>
-                <button class="filtro-btn">Noticias</button>
-                <button class="filtro-btn">Usuarios</button>
-            </nav>
 
             <!-- Contenedor de Resultados de Búsqueda -->
             <div class="timeline-resultados">
 
                 <!-- Resultado de búsqueda 1 (Tipo Publicación) -->
                 <article class="post">
-                    <img src="alex.jpg" alt="Avatar" class="avatar" width="40" height="40">
+                    <img src="img/alex.jpg" alt="Avatar" class="avatar" width="40" height="40">
                     <div class="post-cuerpo">
                         <div class="post-datos">
                             <span class="nombre">Alex syntec</span>
@@ -73,7 +66,7 @@
 
                 <!-- Resultado de búsqueda 2 (Tipo Perfil de Usuario Encontrado) -->
                 <div class="resultado-usuario-card">
-                    <img src="jose_torres.jpg" alt="Avatar de usuario" class="avatar" width="40" height="40">
+                    <img src="img/jose_torres.jpg" alt="Avatar de usuario" class="avatar" width="40" height="40">
                     <div class="info-usuario-buscado">
                         <span class="nombre">Joseph Towers</span>
                         <span class="usuario">@bembembereberebereyo</span>
@@ -87,6 +80,8 @@
 
         <!-- 3. BARRA LATERAL DERECHA (Idéntica a la de inicio) -->
         <aside class="barra-derecha">
+            <button type="button" class="modo_oscuro">Modo oscuro</button>
+
             <div class="tarjeta-widget">
                 <h3>Qué está pasando</h3>
                 <div class="tendencia-item">
