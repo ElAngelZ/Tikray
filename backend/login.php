@@ -4,7 +4,7 @@
 header('Content-Type: application/json');
 
 //Iniciar sesión y conectar a la BD
-session_start();
+#session_start();
 require 'conexion.php';
 
 $accion  = $_POST['accion'] ?? 'login';

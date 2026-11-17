@@ -1,8 +1,7 @@
 /* ==========================================================
    LOGIN.JS - Lógica de la pantalla de inicio de sesión
    Archivo HTML: iniciosesion.html
-
-   (Todavía no hay base de datos: CUALQUIER DATO VÁLIDO ENTRA SIN VERIFICAR)
+   Archivo PHP: login.php
    ========================================================== */
 
 const formulario = document.getElementById('formulario');
@@ -20,7 +19,7 @@ const verifContrasena = document.getElementById('verifContrasena');
 const botonEntrar = document.getElementById('boton-entrar');
 const botonCambiar = document.getElementById('boton-cambiar');
 
-// true = se está registrando, false = está iniciando sesión
+// true = se está registrando, false = está iniciando sesión, variable solo para saber que mostrar
 let enRegistro = false;
 
 
@@ -89,13 +88,12 @@ function revisarDatos() {
             return 'Las contraseñas no coinciden.';
         }
     }
-
     return '';
 }
 
-async function enviarDatos(formData) {
+async function enviarDatos(url, formData) {
     try {
-        const respuesta = await fetch('phpRedSocial/login.php', {
+        const respuesta = await fetch(url, {
             method: 'POST',
             body: formData
         });
@@ -105,14 +103,14 @@ async function enviarDatos(formData) {
 
     } catch (error) {
         console.error('Error en la red:', error);
-        return { success: false, message: 'Error de conexión con el servidor.' };
+        return { success: false, message: 'Error de conexión con el servidor' };
     }
 }
 
 botonCambiar.addEventListener('click', cambiarModo);
 
 formulario.addEventListener('submit', async function (evento) {
-    evento.preventDefault(); // evita que se recargue la página
+    evento.preventDefault(); 
     ocultarError();
 
     const error = revisarDatos();
@@ -121,22 +119,22 @@ formulario.addEventListener('submit', async function (evento) {
         return;
     }
 
-    const formData = new FormData(formulario); //Empaqueta datos del formulario
+    const formData = new FormData(formulario); 
+
+    formData.append('accion', enRegistro ? 'registro' : 'login'); // Se añade accion para PHP
+
+    const resultado = await enviarDatos('backend/login.php', formData);
 
     if (enRegistro) {
-        const resultado = await enviarDatos('phpRedSocial/login.php', formData);//cambiar según el archivo PHP
-        
         if (resultado.success){
             alert('¡Cuenta creada con éxito! Ahora puedes iniciar sesión');
             formulario.reset();
             cambiarModo();
-        }else
+        } else
             mostrarError(resultado.message);
-        
-    }else{
-        const resultado = await enviarDatos('backend/login_action.php', formData);
-        if (resultado.success) 
-            window.location.href = 'tikrayprinc.html'; // entra a la página principal
+    } else {
+        if (resultado.success)
+            window.location.href = 'tikrayprinc.html'; 
         else
             mostrarError(resultado.message);
     }
