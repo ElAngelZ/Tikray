@@ -1,74 +1,63 @@
 <?php
-// ==========================================================
-//  conexion.php - Conexión a la BD, sesión y funciones de ayuda
-//  Todos los demás archivos PHP hacen: require 'conexion.php';
-// ==========================================================
+/* ==========================================================
+   CONEXION.PHP - Conexión a la base de datos y funciones comunes
+   Lo usan TODOS los demás archivos PHP con require_once.
+   ========================================================== */
 
 const DB_HOST = 'localhost';
 const DB_NAME = 'tikray';
-const DB_USER = 'root';   // usuario por defecto de XAMPP
-const DB_PASS = '';       // XAMPP no trae contraseña por defecto
+const DB_USER = 'root';
+const DB_PASS = '';          // XAMPP/WAMP: root sin contraseña por defecto
 
-try {
-    $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,  // errores como excepciones
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,        // filas como arreglos asociativos
-            PDO::ATTR_EMULATE_PREPARES   => false,                   // sentencias preparadas reales
-        ]
+// Devuelve SIEMPRE la misma conexión (se crea solo la primera vez).
+function conectar() {
+    static $pdo = null;
+
+    if ($pdo === null) {
+        $pdo = new PDO(
+            'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+            DB_USER,
+            DB_PASS,
+            [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, // errores como excepciones
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,                  // sentencias preparadas reales
+            ]
+        );
+    }
+    return $pdo;
+}
+
+// Responde en JSON con el formato que espera el JavaScript:
+// { "success": true/false, "message": "texto" } y termina el script.
+function responder($success, $message, $extra = [], $codigo = 200) {
+    http_response_code($codigo);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(
+        array_merge(['success' => $success, 'message' => $message], $extra),
+        JSON_UNESCAPED_UNICODE
     );
-} catch (PDOException $e) {
-    error_log('Error de conexión: ' . $e->getMessage()); // el detalle va al log, no a la pantalla
-    http_response_code(500);
-    exit('No se pudo conectar a la base de datos.');
+    exit;
 }
 
-// ---------- Sesión ----------
-session_set_cookie_params([
-    'httponly' => true,   // JavaScript no puede leer la cookie de sesión
-    'samesite' => 'Lax',  // protección extra contra CSRF
-]);
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-// ---------- Funciones de ayuda ----------
-
-// Escapa texto antes de imprimirlo en HTML (evita XSS). Úsala SIEMPRE.
-function e($texto): string
-{
-    return htmlspecialchars((string) $texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-function usuario_logueado(): bool
-{
-    return isset($_SESSION['usuario_id']);
-}
-
-// Pone esto al inicio de toda página privada
-function requerir_login(): void
-{
-    if (!usuario_logueado()) {
-        header('Location: login.php');
-        exit;
+// Abre la sesión de PHP (una sola vez).
+function iniciar_sesion() {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_set_cookie_params([
+            'path'     => '/',
+            'httponly' => true,      // JavaScript no puede leer la cookie
+            'samesite' => 'Lax',
+        ]);
+        session_start();
     }
 }
 
-// Token anti-CSRF: evita que otra página mande formularios en nombre del usuario
-function csrf_token(): string
-{
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+// Para los archivos que exigen haber iniciado sesión.
+// Devuelve el id del usuario o corta con error 401.
+function requerir_login() {
+    iniciar_sesion();
+    if (empty($_SESSION['usuario_id'])) {
+        responder(false, 'Debes iniciar sesión.', [], 401);
     }
-    return $_SESSION['csrf'];
-}
-
-function csrf_valido($token): bool
-{
-    return is_string($token)
-        && isset($_SESSION['csrf'])
-        && hash_equals($_SESSION['csrf'], $token);
+    return (int) $_SESSION['usuario_id'];
 }
