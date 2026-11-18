@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tikray - Inicio</title>
-    <link rel="stylesheet" href="css/principal.css">
+    <title>Tikray - Perfil</title>
+    <link rel="stylesheet" href="css/perfil.css">
 </head>
 <body>
 
@@ -36,7 +36,40 @@
 
             <div class="contenido">
                 <button type="button" class="publicaciones">Publicaciones</button>
+                <button type="button" class="compartidos">Compartidos</button>
                 <button type="button" class="multimedia">Multimedia</button>
-                <button type="button" class="me gusta">Me gusta</button>
+                <button type="button" class="me_gusta">Me gusta</button>
+            </div>
+
+            <div class="publicaciones_cont">
+
+            </div>
+            <!--Estos deberian de estar ocultos hasta que no se presione el voton dospuntosuve-->
+            <div class="compartidos_cont">
+
+            </div>
+            <div class="multimedia_cont">
+
+            </div>
+            <div class="me_gusta_cont">
+
             </div>
         </main>
+
+        <aside class="lateral">
+            <input type="text" class="buscador" id="buscador" placeholder="Buscar en la red...">
+            <button type="button" class="modo_oscuro">Modo oscuro</button>
+            <div class="tendencias">
+                <h3>Qué está pasando</h3>
+                <div class="tendencia">
+                    <small>tema x</small>
+                    <p>#chikilin</p>
+                    <small>un chingo de posts</small>
+                </div>
+                <div class="tendencia">
+                    <small>Videojuegos · Tendencia</small>
+                    <p>Toda la tienda de fortnite gratis</p>
+                    <small>8.1K posts</small>
+                </div>
+            </div>
+        </aside>
