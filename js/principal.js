@@ -121,11 +121,5 @@ listaPosts.addEventListener('click', function (evento) {
     }
 });
 
-// El botón "Postear" del menú lleva al cuadro de texto
-botonPostear.addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    cajaTexto.focus();
-});
-
 // Dejar el contador listo al abrir la página
 actualizarContador();
