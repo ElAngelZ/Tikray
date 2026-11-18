@@ -18,9 +18,39 @@
     --lila-texto: #6f4fd8;
     --lila-claro: rgba(147, 120, 240, 0.14);
     --lila-aro: rgba(147, 120, 240, 0.45);
+    --hover: #fafafc;
+    --foco: #ffffff;
+    --vidrio: rgba(255, 255, 255, 0.72);
     --radio: 18px;
     --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
     --rapido: 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------- Modo oscuro (se activa con class="oscuro" en el <body>) ---------- */
+body.oscuro {
+    color-scheme: dark;
+    --fondo: #000000;
+    --tarjeta: #1c1c1e;
+    --texto: #f5f5f7;
+    --texto-suave: #98989f;
+    --borde: #38383a;
+    --lila-texto: #b9a6ff;
+    --lila-claro: rgba(167, 139, 250, 0.18);
+    --lila-aro: rgba(167, 139, 250, 0.55);
+    --hover: #232326;
+    --foco: #2c2c2e;
+    --vidrio: rgba(28, 28, 30, 0.72);
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+body.oscuro .tendencia:hover {
+    background: var(--hover);
+}
+
+/* Cambio suave entre claro y oscuro (JavaScript pone esta clase un instante) */
+.cambiando-tema,
+.cambiando-tema * {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
 }
 
 /* ---------- Base ---------- */
@@ -138,6 +168,27 @@ a:focus-visible {
     transform: scale(0.97);
 }
 
+/* Botón "Cerrar sesión" (menú izquierdo): mismo estilo que el botón con borde del login */
+.boton-cerrar_sesion {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--lila-texto);
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid var(--lila);
+    border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.boton-cerrar_sesion:hover {
+    background: var(--lila-claro);
+}
+
+.boton-cerrar_sesion:active {
+    transform: scale(0.97);
+}
+
 /* ==========================================================
    COLUMNA CENTRAL: NOTIFICACIONES
    ========================================================== */
@@ -163,7 +214,7 @@ a:focus-visible {
     font-size: 1.2rem;
     line-height: 1.2;
     letter-spacing: -0.02em;
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--vidrio);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--borde);
@@ -232,7 +283,7 @@ a:focus-visible {
 
 .noti-todas:hover,
 .noti_menciones > div:hover {
-    background: #fafafc;
+    background: var(--hover);
 }
 
 /* Etiqueta de arriba: "Nueva publicacion" con puntito lila */
@@ -326,6 +377,27 @@ a:focus-visible {
     box-shadow: 0 0 0 4px var(--lila-claro);
 }
 
+/* Botón "Modo oscuro": pastilla lila suave, del mismo ancho que el buscador */
+.modo_oscuro {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 10px 18px;
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.modo_oscuro:hover {
+    background: var(--lila-aro);
+}
+
+.modo_oscuro:active {
+    transform: scale(0.97);
+}
+
 .tendencias {
     padding: 16px 0;
     background: var(--tarjeta);
@@ -361,6 +433,110 @@ a:focus-visible {
 }
 
 /* ==========================================================
+   AVISO DE CERRAR SESIÓN (lo crea js/cerrar-sesion.js)
+   ========================================================== */
+.aviso {
+    width: min(320px, calc(100% - 32px));
+    margin: auto;
+    padding: 0;
+    background: var(--tarjeta);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Lo de atrás se oscurece y se desenfoca un poco */
+.aviso::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.aviso-caja {
+    padding: 24px 20px 20px;
+}
+
+.aviso-titulo {
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.aviso-texto {
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+    color: var(--texto-suave);
+}
+
+.aviso-botones {
+    display: flex;
+    gap: 10px;
+}
+
+.aviso-botones button {
+    flex: 1;
+    padding: 11px 12px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.aviso-botones button:active {
+    transform: scale(0.97);
+}
+
+.aviso-cancelar {
+    background: transparent;
+    color: var(--lila-texto);
+    border: 1px solid var(--lila);
+}
+
+.aviso-cancelar:hover {
+    background: var(--lila-claro);
+}
+
+.aviso-confirmar {
+    background: var(--lila);
+    color: #ffffff;
+    border: 1px solid var(--lila);
+}
+
+.aviso-confirmar:hover {
+    background: var(--lila-oscuro);
+}
+
+/* Aparece con un pequeño zoom */
+.aviso[open] {
+    animation: aparecer-aviso 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes aparecer-aviso {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso[open] {
+        animation: none;
+    }
+
+    .aviso-botones button:active {
+        transform: none;
+    }
+}
+
+/* ==========================================================
    ACCESIBILIDAD
    ========================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -376,7 +552,7 @@ a:focus-visible {
 /* Si la persona pide menos transparencia, el título se vuelve sólido */
 @media (prefers-reduced-transparency: reduce) {
     .feed-titulo {
-        background: #ffffff;
+        background: var(--tarjeta);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
@@ -386,10 +562,47 @@ a:focus-visible {
    PANTALLAS CHICAS
    ========================================================== */
 
-/* Tablet: se esconde la columna derecha */
+/* Tablet y celular: la columna derecha se esconde, pero el botón de modo oscuro
+   se queda flotando abajo a la derecha para poder cambiar de tema */
 @media (max-width: 960px) {
     .lateral {
+        position: fixed;
+        top: auto;
+        right: 16px;
+        bottom: 16px;
+        width: auto;
+        padding: 0;
+        z-index: 20;
+    }
+
+    /* Espacio al final para que el botón flotante no tape lo último de la página */
+    body {
+        padding-bottom: 72px;
+    }
+
+    .lateral > :not(.modo_oscuro) {
         display: none;
+    }
+
+    .modo_oscuro {
+        width: auto;
+        margin: 0;
+        background: var(--vidrio);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        backdrop-filter: saturate(180%) blur(20px);
+        box-shadow: var(--sombra), inset 0 0 0 1px var(--borde);
+    }
+
+    .modo_oscuro:hover {
+        background: var(--vidrio);
+    }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+    .modo_oscuro {
+        background: var(--tarjeta);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 }
 
@@ -406,21 +619,27 @@ a:focus-visible {
         position: static;
         width: 100%;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         padding: 12px 4px;
     }
 
     .logo {
+        order: 1;
         margin: 0;
         padding: 0;
         font-size: 1.3rem;
     }
 
+    /* Arriba: logo a la izquierda y "Cerrar sesión" a la derecha; abajo los links */
     .menu-lista {
+        order: 3;
+        flex-basis: 100%;
         flex-direction: row;
+        justify-content: space-between;
         gap: 0;
-        margin: 0;
+        margin: 8px 0 0;
     }
 
     .menu-link {
@@ -430,6 +649,13 @@ a:focus-visible {
 
     .boton-postear {
         display: none;
+    }
+
+    .boton-cerrar_sesion {
+        order: 2;
+        width: auto;
+        padding: 6px 14px;
+        font-size: 0.85rem;
     }
 
     .notificaciones {
