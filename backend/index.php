@@ -1,55 +1,56 @@
 <?php
-require 'conexion.php';
-requerir_login();
+/* ==========================================================
+   INDEX.PHP - Página principal (feed) leída de la base de datos
+   Mismo HTML, ids y clases que tikrayprinc.html, para que
+   css/principal.css y js/principal.js funcionen igual.
+   ========================================================== */
 
-// JOIN posts + usuarios: nombre del autor, texto y fecha de cada post
-$sql = "SELECT p.id, p.texto, p.creado_en,
-               u.id      AS autor_id,
-               u.usuario AS autor,
-               (SELECT COUNT(*) FROM likes l       WHERE l.post_id = p.id) AS total_likes,
-               (SELECT COUNT(*) FROM comentarios c WHERE c.post_id = p.id) AS total_comentarios,
-               EXISTS (SELECT 1 FROM likes l2
-                       WHERE l2.post_id = p.id AND l2.usuario_id = :yo)    AS yo_di_like
-        FROM posts p
-        JOIN usuarios u ON u.id = p.usuario_id
-        ORDER BY p.creado_en DESC, p.id DESC
-        LIMIT 50";
+require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/menu.php';
+require_once __DIR__ . '/post_item.php';
 
-$stmt = $pdo->prepare($sql);
-$stmt->execute([':yo' => $_SESSION['usuario_id']]);
-$posts = $stmt->fetchAll();
+$usuarioId = exigir_sesion_pagina();              // sin sesión -> iniciosesion.html
 
-// Mensaje de error de procesar_post.php (se muestra una sola vez)
-$errorPost = $_SESSION['error_post'] ?? '';
-unset($_SESSION['error_post']);
+try {
+    $pdo       = conectar();
+    $posts     = obtener_posts($pdo);
+    $meGusta   = ids_con_like($pdo, $usuarioId);
+    $populares = obtener_populares($pdo);
+} catch (Throwable $e) {
+    error_log('Tikray index.php: ' . $e->getMessage());
+    http_response_code(500);
+    echo 'Error del servidor. Intenta más tarde.';
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf" content="<?= e(csrf_token()) ?>">
+    <!-- Esta página vive en backend/: base hace que css/, js/ y los .html se encuentren -->
+    <base href="<?= e(raiz_url()) ?>">
     <title>Tikray - Inicio</title>
-    <link rel="stylesheet" href="principal.css">
+    <link rel="stylesheet" href="css/principal.css">
 </head>
 <body>
 
+    <!-- Contenedor de las 3 columnas -->
     <div class="contenedor">
 
-        <?php include 'menu.php'; ?>
+        <!-- COLUMNA IZQUIERDA: menú -->
+<?php render_menu(); ?>
 
+        <!-- COLUMNA CENTRAL: feed -->
         <main class="feed">
+
             <h2 class="feed-titulo">Inicio</h2>
 
-            <!-- Formulario para escribir un post nuevo -->
+            <!-- Escribir un post nuevo (campos con name para enviarlos a procesar_post.php) -->
             <section class="nuevo-post">
                 <div class="avatar"></div>
-                <form class="form-post" id="form-post" method="post" action="procesar_post.php">
-                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                <form class="form-post" id="form-post" action="backend/procesar_post.php" method="post">
                     <textarea id="caja-texto" name="texto" placeholder="¿Qué está pasando?" rows="3" maxlength="280"></textarea>
-                    <?php if ($errorPost !== ''): ?>
-                        <p class="mensaje"><?= e($errorPost) ?></p>
-                    <?php endif; ?>
                     <div class="form-post-abajo">
                         <span class="contador" id="contador">280</span>
                         <button type="submit" class="boton-publicar" id="boton-publicar" disabled>Publicar</button>
@@ -57,45 +58,48 @@ unset($_SESSION['error_post']);
                 </form>
             </section>
 
-            <!-- Lista de posts que viene de la base de datos -->
+            <!-- Lista de posts: vienen de vista_posts -->
             <div id="lista-posts">
-                <?php if (count($posts) === 0): ?>
-                    <p class="sin-posts">Aún no hay publicaciones. ¡Sé el primero!</p>
-                <?php endif; ?>
-
-                <?php foreach ($posts as $post): ?>
-                    <?php include 'post_item.php'; ?>
-                <?php endforeach; ?>
+<?php
+if (!$posts) {
+    echo '                <p class="post-texto" style="padding:20px">Todavía no hay publicaciones.</p>' . "\n";
+}
+foreach ($posts as $p) {
+    render_post($p, $meGusta);
+}
+?>
             </div>
         </main>
 
+        <!-- COLUMNA DERECHA: buscador y los posts más gustados -->
         <aside class="lateral">
             <input type="text" class="buscador" id="buscador" placeholder="Buscar en la red...">
-
+            <button type="button" class="modo_oscuro">Modo oscuro</button>
             <div class="tendencias">
-                <h3>Qué está pasando</h3>
+                <h3>Más gustados</h3>
+<?php if (!$populares): ?>
+                <div class="tendencia"><small>Todavía no hay me gusta</small></div>
+<?php endif; ?>
+<?php foreach ($populares as $pop): ?>
                 <div class="tendencia">
-                    <small>Desarrollo Web · Tendencia</small>
-                    <p>HTML y CSS</p>
-                    <small>8.1K posts</small>
+                    <small>@<?= e($pop['autor']) ?> · <?= (int) $pop['total_likes'] ?> me gusta</small>
+                    <p><?= e(mb_strimwidth($pop['texto'], 0, 50, '…')) ?></p>
                 </div>
+<?php endforeach; ?>
             </div>
         </aside>
 
     </div>
 
-    <script src="principal.js"></script>
+    <script src="js/principal.js"></script>
 </body>
+
+<footer class="equipo">
+    <p>Integrantes del equipo:</p>
+    <p>Miguel Delgado</p>
+    <p>Christopher Flores</p>
+    <p>Angel Guzman</p>
+    <p>Cristopher Magdaleno</p>
+    <p>Danlli Orduña</p>
+</footer>
 </html>
-
-
-//todos estos archivos son solo un prueba para ver la sinergia 
-entre php javascript y todo el show que estamos usando unas notas a tomar 
-en cuenta es la siguiente 
-Archivos: renombra iniciosesion.html → login.php y tikrayprinc.html → index.php (con git mv para no perder el historial). Los posts de ejemplo escritos a mano en el HTML se borran, porque ahora vienen de la base de datos.
-
-login.js
-
-Agrega junto a los otros const: const campoAccion = document.getElementById('accion');
-Dentro de cambiarModo(), después de ocultarError();, agrega: campoAccion.value = enRegistro ? 'registro' : 'login';
-Reemplaza el evento submit completo por este. Ya no se hace preventDefault ni redirección, porque ahora PHP decide:
