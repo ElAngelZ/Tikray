@@ -1,0 +1,664 @@
+/* ==========================================================
+   PERFIL.CSS - Estilos de la página de perfil
+   Archivo HTML: tikrayperfil.html
+
+   Estructura de la página:
+   [ menu ]  [ perfil_principal (centro) ]  [ lateral ]
+   ========================================================== */
+
+/* ---------- Colores y medidas (cambiar aquí cambia todo) ---------- */
+:root {
+    --fondo: #f5f5f7;
+    --tarjeta: #ffffff;
+    --texto: #1d1d1f;
+    --texto-suave: #6e6e73;
+    --borde: #e8e8ed;
+    --lila: #9378f0;
+    --lila-oscuro: #7c5ce6;
+    --lila-texto: #6f4fd8;
+    --lila-claro: rgba(147, 120, 240, 0.14);
+    --lila-aro: rgba(147, 120, 240, 0.45);
+    --rosa: #f91880;
+    --amarillo: #e69500;
+    --rojo: #d93025;
+    --hover: #fafafc;
+    --foco: #ffffff;
+    --vidrio: rgba(255, 255, 255, 0.72);
+    --franja: linear-gradient(135deg, #d9ccff, #9378f0);
+    --radio: 18px;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    --rapido: 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------- Modo oscuro (se activa con class="oscuro" en el <body>) ---------- */
+body.oscuro {
+    color-scheme: dark;
+    --fondo: #000000;
+    --tarjeta: #1c1c1e;
+    --texto: #f5f5f7;
+    --texto-suave: #98989f;
+    --borde: #38383a;
+    --lila-texto: #b9a6ff;
+    --lila-claro: rgba(167, 139, 250, 0.18);
+    --lila-aro: rgba(167, 139, 250, 0.55);
+    --rosa: #ff4f9a;
+    --amarillo: #ffb340;
+    --rojo: #ff6b60;
+    --hover: #232326;
+    --foco: #2c2c2e;
+    --vidrio: rgba(28, 28, 30, 0.72);
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.6);
+    --franja: linear-gradient(135deg, #6a52c4, #3b2d78);
+}
+
+body.oscuro .tendencia:hover {
+    background: var(--hover);
+}
+
+/* Cambio suave entre claro y oscuro (JavaScript pone esta clase un instante) */
+.cambiando-tema,
+.cambiando-tema * {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.47;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--lila-aro);
+    outline-offset: 2px;
+}
+
+/* Clase para esconder elementos (JavaScript la usa) */
+.oculto {
+    display: none !important;
+}
+
+/* ---------- Contenedor de las 3 columnas ---------- */
+.contenedor {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* ==========================================================
+   COLUMNA IZQUIERDA: MENÚ
+   ========================================================== */
+.menu {
+    position: sticky;
+    top: 0;
+    width: 220px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.logo {
+    margin-bottom: 24px;
+    padding-left: 14px;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--lila-texto);
+}
+
+.menu-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 24px;
+}
+
+.menu-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    transition: background var(--rapido), color var(--rapido);
+}
+
+.menu-link:hover {
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+}
+
+/* Página actual (se puede poner class="menu-link activo") */
+.menu-link.activo {
+    font-weight: 700;
+    color: var(--lila-texto);
+}
+
+.boton-postear {
+    width: 100%;
+    padding: 12px;
+    background: var(--lila);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.boton-postear:hover {
+    background: var(--lila-oscuro);
+}
+
+.boton-postear:active {
+    transform: scale(0.97);
+}
+
+/* Botón "Cerrar sesión" (menú izquierdo): mismo estilo que el botón con borde del login */
+.boton-cerrar_sesion {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--lila-texto);
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid var(--lila);
+    border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.boton-cerrar_sesion:hover {
+    background: var(--lila-claro);
+}
+
+.boton-cerrar_sesion:active {
+    transform: scale(0.97);
+}
+
+/* ==========================================================
+   COLUMNA CENTRAL: PERFIL
+   ========================================================== */
+.perfil_principal {
+    flex: 1;
+    max-width: 600px;
+    min-width: 0;
+    margin: 24px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+    overflow: clip; /* permite que el título se quede fijo al bajar */
+}
+
+/* Título translúcido que se queda arriba */
+.titulo-perfil {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 16px 20px;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    background: var(--vidrio);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--borde);
+}
+
+/* ---------- Datos de la persona ---------- */
+.perfil-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px 20px;
+    text-align: center;
+}
+
+/* Franja lila de arriba (es decoración, no necesita nada en el HTML) */
+.perfil-info::before {
+    content: "";
+    align-self: stretch;
+    height: 110px;
+    margin: 0 -24px;
+    background: var(--franja);
+}
+
+.avatar-perfil {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin-top: -52px;
+    border: 4px solid var(--tarjeta);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+    box-shadow: var(--sombra);
+}
+
+.nombre-perfil {
+    margin-top: 12px;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.usuario-perfil {
+    color: var(--texto-suave);
+}
+
+.bio-perfil {
+    max-width: 440px;
+    margin-top: 10px;
+    font-size: 0.98rem;
+}
+
+/* Si todavía no escribió su bio, no deja un hueco */
+.bio-perfil:empty {
+    display: none;
+}
+
+/* ---------- Pestañas: Publicaciones, Multimedia, Me gusta ---------- */
+.contenido {
+    display: flex;
+    overflow-x: auto;
+    border-top: 1px solid var(--borde);
+    border-bottom: 1px solid var(--borde);
+    scrollbar-width: none;
+}
+
+.contenido::-webkit-scrollbar {
+    display: none;
+}
+
+/* Sirve para los 3 botones sin importar su clase */
+.contenido > button {
+    position: relative;
+    flex: 1;
+    padding: 14px 12px;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background var(--rapido), color var(--rapido);
+}
+
+.contenido > button:hover {
+    background: var(--lila-claro);
+}
+
+.contenido > button.activo {
+    color: var(--texto);
+}
+
+/* Barrita lila debajo de la pestaña activa */
+.contenido > button.activo::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 44px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--lila);
+}
+
+/* Esta página todavía no tiene columna derecha: dejamos ese espacio para que
+   el perfil quede en el mismo lugar que en las demás páginas.
+   Cuando agreguen <aside class="lateral"> esta regla se apaga sola. */
+.contenedor:not(:has(.lateral))::after {
+    content: "";
+    width: 280px;
+    flex-shrink: 0;
+}
+
+/* ==========================================================
+   COLUMNA DERECHA: BUSCADOR Y TENDENCIAS
+   ========================================================== */
+.lateral {
+    position: sticky;
+    top: 0;
+    width: 280px;
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+
+.buscador {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 11px 18px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+
+.buscador::placeholder {
+    color: var(--texto-suave);
+}
+
+.buscador:focus {
+    outline: none;
+    border-color: var(--lila);
+    box-shadow: 0 0 0 4px var(--lila-claro);
+}
+
+/* Botón "Modo oscuro": pastilla lila suave, del mismo ancho que el buscador */
+.modo_oscuro {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 10px 18px;
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.modo_oscuro:hover {
+    background: var(--lila-aro);
+}
+
+.modo_oscuro:active {
+    transform: scale(0.97);
+}
+
+.tendencias {
+    padding: 16px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.tendencias h3 {
+    padding: 0 16px 10px;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+}
+
+.tendencia {
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background var(--rapido);
+}
+
+.tendencia:hover {
+    background: var(--fondo);
+}
+
+.tendencia small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.tendencia p {
+    font-weight: 700;
+}
+
+/* ==========================================================
+   AVISO DE CERRAR SESIÓN (lo crea js/cerrar-sesion.js)
+   ========================================================== */
+.aviso {
+    width: min(320px, calc(100% - 32px));
+    margin: auto;
+    padding: 0;
+    background: var(--tarjeta);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Lo de atrás se oscurece y se desenfoca un poco */
+.aviso::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.aviso-caja {
+    padding: 24px 20px 20px;
+}
+
+.aviso-titulo {
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.aviso-texto {
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+    color: var(--texto-suave);
+}
+
+.aviso-botones {
+    display: flex;
+    gap: 10px;
+}
+
+.aviso-botones button {
+    flex: 1;
+    padding: 11px 12px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: background var(--rapido), transform 0.1s ease-out;
+}
+
+.aviso-botones button:active {
+    transform: scale(0.97);
+}
+
+.aviso-cancelar {
+    background: transparent;
+    color: var(--lila-texto);
+    border: 1px solid var(--lila);
+}
+
+.aviso-cancelar:hover {
+    background: var(--lila-claro);
+}
+
+.aviso-confirmar {
+    background: var(--lila);
+    color: #ffffff;
+    border: 1px solid var(--lila);
+}
+
+.aviso-confirmar:hover {
+    background: var(--lila-oscuro);
+}
+
+/* Aparece con un pequeño zoom */
+.aviso[open] {
+    animation: aparecer-aviso 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes aparecer-aviso {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso[open] {
+        animation: none;
+    }
+
+    .aviso-botones button:active {
+        transform: none;
+    }
+}
+
+/* ==========================================================
+   ACCESIBILIDAD
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+
+    .boton-postear:active,
+    .boton-cerrar_sesion:active,
+    .modo_oscuro:active {
+        transform: none;
+    }
+}
+
+/* Si la persona pide menos transparencia, el título se vuelve sólido */
+@media (prefers-reduced-transparency: reduce) {
+    .titulo-perfil {
+        background: var(--tarjeta);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ==========================================================
+   PANTALLAS CHICAS
+   ========================================================== */
+
+/* Tablet y celular: la columna derecha se esconde, pero el botón de modo oscuro
+   se queda flotando abajo a la derecha para poder cambiar de tema */
+@media (max-width: 960px) {
+    .contenedor::after {
+        display: none;
+    }
+
+    .lateral {
+        position: fixed;
+        top: auto;
+        right: 16px;
+        bottom: 16px;
+        width: auto;
+        padding: 0;
+        z-index: 20;
+    }
+
+    /* Espacio al final para que el botón flotante no tape lo último de la página */
+    body {
+        padding-bottom: 72px;
+    }
+
+    .lateral > :not(.modo_oscuro) {
+        display: none;
+    }
+
+    .modo_oscuro {
+        width: auto;
+        margin: 0;
+        background: var(--vidrio);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        backdrop-filter: saturate(180%) blur(20px);
+        box-shadow: var(--sombra), inset 0 0 0 1px var(--borde);
+    }
+
+    .modo_oscuro:hover {
+        background: var(--vidrio);
+    }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+    .modo_oscuro {
+        background: var(--tarjeta);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Celular: el menú pasa arriba */
+@media (max-width: 680px) {
+    .contenedor {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 0 10px;
+    }
+
+    .menu {
+        position: static;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 4px;
+    }
+
+    .logo {
+        order: 1;
+        margin: 0;
+        padding: 0;
+        font-size: 1.3rem;
+    }
+
+    /* Arriba: logo a la izquierda y "Cerrar sesión" a la derecha; abajo los links */
+    .menu-lista {
+        order: 3;
+        flex-basis: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 0;
+        margin: 8px 0 0;
+    }
+
+    .menu-link {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .boton-postear {
+        display: none;
+    }
+
+    .boton-cerrar_sesion {
+        order: 2;
+        width: auto;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+    }
+
+    .perfil_principal {
+        max-width: none;
+        margin: 8px 0 24px;
+    }
+}
