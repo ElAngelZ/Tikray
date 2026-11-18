@@ -1,32 +1,36 @@
 <?php
-require 'conexion.php';
-requerir_login();
+/* ==========================================================
+   PROCESAR_POST.PHP - Guarda un post nuevo
+   POST: texto   ->   JSON { success, message, post_id, autor }
+   ========================================================== */
 
-// Solo se acepta por POST
+require_once __DIR__ . '/conexion.php';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: index.php');
-    exit;
+    responder(false, 'Método no permitido.', [], 405);
 }
 
-if (!csrf_valido($_POST['csrf'] ?? null)) {
-    http_response_code(403);
-    exit('Solicitud no válida.');
-}
+$usuarioId = requerir_login();                    // sin sesión -> 401
 
 $texto = trim($_POST['texto'] ?? '');
-$largo = mb_strlen($texto, 'UTF-8');   // mb_ para contar bien acentos y emojis
 
-if ($largo === 0) {
-    $_SESSION['error_post'] = 'Escribe algo antes de publicar.';
-} elseif ($largo > 280) {
-    $_SESSION['error_post'] = 'El post no puede pasar de 280 caracteres.';
-} else {
-    $stmt = $pdo->prepare('INSERT INTO posts (usuario_id, texto) VALUES (:uid, :texto)');
-    $stmt->execute([
-        ':uid'   => $_SESSION['usuario_id'],
-        ':texto' => $texto,
-    ]);
+if ($texto === '') {
+    responder(false, 'El post no puede estar vacío.', [], 400);
+}
+if (mb_strlen($texto) > 280) {                    // MAXIMO de principal.js y VARCHAR(280)
+    responder(false, 'El post no puede pasar de 280 caracteres.', [], 400);
 }
 
-header('Location: index.php');   // patrón POST → redirect (evita duplicar el post al recargar)
-exit;
+try {
+    $pdo  = conectar();
+    $stmt = $pdo->prepare('INSERT INTO posts (usuario_id, texto) VALUES (?, ?)');
+    $stmt->execute([$usuarioId, $texto]);
+
+    responder(true, 'Post publicado.', [
+        'post_id' => (int) $pdo->lastInsertId(),
+        'autor'   => $_SESSION['usuario'],
+    ]);
+} catch (Throwable $e) {
+    error_log('Tikray procesar_post.php: ' . $e->getMessage());
+    responder(false, 'Error del servidor. Intenta más tarde.', [], 500);
+}
