@@ -1,86 +1,112 @@
 <?php
-require 'conexion.php';
-requerir_login();
+/* ==========================================================
+   PERFIL.PHP - Perfil de un usuario
+   backend/perfil.php?id=3  -> perfil del usuario 3
+   backend/perfil.php       -> tu propio perfil
+   Usa las clases de tikrayperfil.html (perfil_principal,
+   perfil-info, nombre-perfil...) más las del feed.
+   ========================================================== */
 
-// ¿De quién es el perfil? Si no viene ?id=, es el del usuario logueado
-$idPerfil = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-if ($idPerfil === null || $idPerfil === false) {
-    $idPerfil = $_SESSION['usuario_id'];
+require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/menu.php';
+require_once __DIR__ . '/post_item.php';
+
+$miId = exigir_sesion_pagina();
+
+// id de la URL; si no viene, el del usuario conectado
+$id = filter_var($_GET['id'] ?? $miId, FILTER_VALIDATE_INT);
+if ($id === false || $id < 1) {
+    $id = 0;
 }
 
-// Datos del usuario del perfil
-$stmt = $pdo->prepare('SELECT id, usuario, creado_en FROM usuarios WHERE id = :id');
-$stmt->execute([':id' => $idPerfil]);
-$perfil = $stmt->fetch();
+$perfil = false;
+$posts = [];
+$meGusta = [];
+$totalPosts = 0;
+$likesRecibidos = 0;
+
+try {
+    $pdo = conectar();
+
+    $stmt = $pdo->prepare(
+        "SELECT id, usuario, DATE_FORMAT(creado_en, '%d/%m/%Y') AS desde
+         FROM usuarios WHERE id = ?"
+    );
+    $stmt->execute([$id]);
+    $perfil = $stmt->fetch();
+
+    if ($perfil) {
+        $posts   = obtener_posts($pdo, $id);
+        $meGusta = ids_con_like($pdo, $miId);
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM posts WHERE usuario_id = ?');
+        $stmt->execute([$id]);
+        $totalPosts = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare(
+            'SELECT COUNT(*) FROM likes l JOIN posts p ON p.id = l.post_id WHERE p.usuario_id = ?'
+        );
+        $stmt->execute([$id]);
+        $likesRecibidos = (int) $stmt->fetchColumn();
+    }
+} catch (Throwable $e) {
+    error_log('Tikray perfil.php: ' . $e->getMessage());
+    http_response_code(500);
+    echo 'Error del servidor. Intenta más tarde.';
+    exit;
+}
 
 if (!$perfil) {
     http_response_code(404);
-    exit('Ese usuario no existe. <a href="index.php">Volver al inicio</a>');
 }
 
-// Solo los posts de ese usuario (mismo JOIN del feed + WHERE)
-$sql = "SELECT p.id, p.texto, p.creado_en,
-               u.id      AS autor_id,
-               u.usuario AS autor,
-               (SELECT COUNT(*) FROM likes l       WHERE l.post_id = p.id) AS total_likes,
-               (SELECT COUNT(*) FROM comentarios c WHERE c.post_id = p.id) AS total_comentarios,
-               EXISTS (SELECT 1 FROM likes l2
-                       WHERE l2.post_id = p.id AND l2.usuario_id = :yo)    AS yo_di_like
-        FROM posts p
-        JOIN usuarios u ON u.id = p.usuario_id
-        WHERE p.usuario_id = :id
-        ORDER BY p.creado_en DESC, p.id DESC";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute([':yo' => $_SESSION['usuario_id'], ':id' => $idPerfil]);
-$posts = $stmt->fetchAll();
-
-$esMiPerfil = ($idPerfil === $_SESSION['usuario_id']);
+$nombre = $perfil ? e($perfil['usuario']) : '';
+$esMio  = ($id === $miId);
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf" content="<?= e(csrf_token()) ?>">
-    <title>@<?= e($perfil['usuario']) ?> - Tikray</title>
-    <link rel="stylesheet" href="principal.css">
+    <base href="<?= e(raiz_url()) ?>">
+    <title><?= $perfil ? '@' . $nombre . ' - Tikray' : 'Perfil - Tikray' ?></title>
+    <link rel="stylesheet" href="css/principal.css">
 </head>
 <body>
 
     <div class="contenedor">
 
-        <?php include 'menu.php'; ?>
+<?php render_menu(); ?>
 
-        <main class="feed">
-            <h2 class="feed-titulo">Perfil</h2>
+        <main class="feed perfil_principal">
 
-            <section class="perfil-cabecera">
-                <div class="avatar"></div>
-                <div>
-                    <h3>@<?= e($perfil['usuario']) ?><?= $esMiPerfil ? ' (tú)' : '' ?></h3>
-                    <p>Se unió el <?= e(date('d/m/Y', strtotime($perfil['creado_en']))) ?>
-                       · <?= count($posts) ?> publicaciones</p>
-                </div>
-            </section>
+            <h2 class="feed-titulo titulo-perfil">Perfil</h2>
+
+<?php if (!$perfil): ?>
+            <p class="post-texto" style="padding:20px">Ese usuario no existe.</p>
+<?php else: ?>
+            <div class="perfil-info" style="padding:20px;border-bottom:1px solid var(--borde)">
+                <div class="avatar avatar-perfil"></div>
+                <h3 class="nombre-perfil"><?= $nombre ?><?= $esMio ? ' (tú)' : '' ?></h3>
+                <p class="usuario-perfil">@<?= $nombre ?></p>
+                <p class="bio-perfil usuario">Miembro desde <?= e($perfil['desde']) ?> ·
+                    <?= $totalPosts ?> posts · <?= $likesRecibidos ?> me gusta recibidos</p>
+            </div>
 
             <div id="lista-posts">
-                <?php if (count($posts) === 0): ?>
-                    <p class="sin-posts">Este usuario aún no ha publicado nada.</p>
-                <?php endif; ?>
-
-                <?php foreach ($posts as $post): ?>
-                    <?php include 'post_item.php'; ?>
-                <?php endforeach; ?>
+<?php
+if (!$posts) {
+    echo '                <p class="post-texto" style="padding:20px">Este usuario todavía no ha publicado nada.</p>' . "\n";
+}
+foreach ($posts as $p) {
+    render_post($p, $meGusta);
+}
+?>
             </div>
+<?php endif; ?>
         </main>
-
-        <aside class="lateral">
-            <input type="text" class="buscador" id="buscador" placeholder="Buscar en la red...">
-        </aside>
 
     </div>
 
-    <script src="principal.js"></script>
 </body>
 </html>
