@@ -21,11 +21,8 @@
 
 (function () {
 
-    // ---------- Datos ----------
     // Página a la que se va al cerrar sesión.
-    // Si más adelante usan PHP, aquí va la ruta del PHP que cierra la sesión
-    // (por ejemplo 'backend/cerrar_sesion.php'), y ese PHP manda al login.
-    const PAGINA_LOGIN = 'iniciosesion.html';
+    const PAGINA_LOGIN = "backend/logout.php";
 
     const botonCerrarSesion = document.getElementById('boton-cerrar_sesion');
     if (!botonCerrarSesion) {
