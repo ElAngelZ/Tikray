@@ -9,10 +9,10 @@
    2. "Cancelar" (o la tecla Esc, o tocar afuera) cierra el aviso.
    3. "Cerrar sesión" del aviso manda a la pantalla de inicio de sesión.
 
-   Cómo agregarlo: poner esta línea antes de </body> en cada HTML
+   Poner esta línea antes de </body> en cada HTML
    <script src="js/cerrar-sesion.js"></script>
 
-   El aviso lo crea este mismo archivo, no hay que escribir HTML.
+   El aviso lo crea este mismo archivo
    Sus estilos están en la sección "AVISO DE CERRAR SESIÓN" de cada .css
 
    Nota: todo el código va dentro de (function () { ... })();
@@ -21,11 +21,8 @@
 
 (function () {
 
-    // ---------- Datos ----------
     // Página a la que se va al cerrar sesión.
-    // Si más adelante usan PHP, aquí va la ruta del PHP que cierra la sesión
-    // (por ejemplo 'backend/cerrar_sesion.php'), y ese PHP manda al login.
-    const PAGINA_LOGIN = 'iniciosesion.html';
+    const PAGINA_LOGIN = "backend/logout.php";
 
     const botonCerrarSesion = document.getElementById('boton-cerrar_sesion');
     if (!botonCerrarSesion) {
