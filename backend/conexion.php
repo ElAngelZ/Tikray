@@ -46,6 +46,7 @@ function responder($success, $message, $extra = [], $codigo = 200) {
 function iniciar_sesion() {
     if (session_status() === PHP_SESSION_NONE) {
         session_set_cookie_params([
+            'lifetime' => 86400,      // 1 dia
             'path'     => '/',        // la cookie sirve en todo el sitio
             'httponly' => true,       // JavaScript no puede leerla
             'samesite' => 'Lax',
