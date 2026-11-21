@@ -33,7 +33,7 @@ function actualizarContador() {
 
 
 // Publica el post nuevo arriba de la lista.
-function crearPost(texto) {
+function crearPost(texto, autor, postId) {
     const post = document.createElement('article');
     post.className = 'post';
 
@@ -41,26 +41,33 @@ function crearPost(texto) {
         <div class="avatar"></div>
         <div class="post-cuerpo">
             <div class="post-datos">
-                <span class="nombre">Tú</span>
-                <span class="usuario">@tu_usuario</span>
+                <span class="nombre"></span>
+                <span class="usuario"></span>
                 <span class="tiempo">· ahora</span>
             </div>
             <p class="post-texto"></p>
             <div class="post-botones">
                 <button type="button" class="boton-accion">💬</button>
                 <button type="button" class="boton-accion">🔁</button>
-                <button type="button" class="boton-accion boton-like">❤️ <span class="numero-likes">0</span></button>
+                <button type="button" class="boton-accion boton-like" data-id="">❤️ <span class="numero-likes">0</span></button>
             </div>
         </div>
     `;
 
     // textContent (y no innerHTML) para que nadie pueda meter código en su post
+    post.querySelector(".nombre").textContent = autor;
+    post.querySelector(".usuario").textContent = `@${autor}`;
     post.querySelector('.post-texto').textContent = texto;
+
+    const botonLike = post.querySelector('.boton-like');
+    if (botonLike && postId){
+        botonLike.dataset.id = postId;
+    }
 
     return post;
 }
 
-function publicar(evento) {
+async function publicar(evento) {
     evento.preventDefault(); // evita que se recargue la página
 
     const texto = cajaTexto.value.trim();
@@ -68,9 +75,34 @@ function publicar(evento) {
         return;
     }
 
-    listaPosts.prepend(crearPost(texto)); // lo pone al principio de la lista
-    cajaTexto.value = '';
-    actualizarContador();
+    botonPublicar.disabled = true;
+
+    try{
+        const datos = new FormData(formPost);
+        datos.set("texto", texto);
+
+        const respuesta = await fetch("backend/procesar_post.php", {
+            method: "POST",
+            body: datos
+        })
+
+        const resultado = await respuesta.json();
+
+        if(!respuesta.ok || !resultado.success){
+            alert(resultado.message || "No se pudo publicar el post");
+            actualizarContador();
+            return;
+        }
+
+        const autorReal = resultado.autor || "usuario";
+        listaPosts.prepend(crearPost(texto, autorReal, resultado.post_id));
+        cajaTexto.value = '';
+        actualizarContador();
+    }catch(error){
+        console.error("Error al publicar: ", error);
+        alert("Error de conexión con el servidor");
+        actualizarContador();
+    }
 }
 
 
