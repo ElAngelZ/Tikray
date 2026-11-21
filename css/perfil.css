@@ -508,6 +508,91 @@ a:focus-visible {
     animation: aparecer-aviso 0.22s cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* ---------- Posts dentro del perfil ---------- */
+.post {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--borde);
+    transition: background var(--rapido);
+}
+
+.post:last-child {
+    border-bottom: none;
+}
+
+.post:hover {
+    background: var(--hover);
+}
+
+.post .avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--borde);
+}
+
+.post-cuerpo {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+
+.nombre {
+    font-weight: 700;
+}
+
+.usuario, .tiempo {
+    color: var(--texto-suave);
+}
+
+.post-texto {
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+    word-wrap: break-word;
+}
+
+.post-botones {
+    display: flex;
+    gap: 24px;
+}
+
+.boton-accion {
+    padding: 4px 8px;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+    border-radius: 999px;
+    transition: background var(--rapido), color var(--rapido), transform 0.1s ease-out;
+}
+
+.boton-accion:hover {
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+}
+
+.boton-accion:active {
+    transform: scale(0.94);
+}
+
+.boton-like:hover,
+.boton-like.activo {
+    color: var(--rosa);
+}
+
+.boton-like:hover {
+    background: rgba(249, 24, 128, 0.1);
+}
+
 @keyframes aparecer-aviso {
     from {
         opacity: 0;
