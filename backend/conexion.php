@@ -71,16 +71,6 @@ function raiz_url() {
     return rtrim($carpeta, '/') . '/';
 }
 
-// Para páginas completas: sin sesión -> manda a iniciosesion.html.
-function exigir_sesion_pagina() {
-    iniciar_sesion();
-    if (empty($_SESSION['usuario_id'])) {
-        header('Location: ' . raiz_url() . 'iniciosesion.html');
-        exit;
-    }
-    return (int) $_SESSION['usuario_id'];
-}
-
 // Escapa texto antes de ponerlo en HTML (nadie puede meter <script> en un post).
 function e($texto) {
     return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
