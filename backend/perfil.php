@@ -1,7 +1,7 @@
 <?php
 /* ==========================================================
    PERFIL.PHP - Perfil de un usuario
-   backend/perfil.php?id=3  -> perfil del usuario 3
+   backend/perfil.php?id=3  -> perfil de un usuario especificado
    backend/perfil.php       -> tu propio perfil
    ========================================================== */
 
@@ -42,11 +42,38 @@ try {
     $stmt->execute([$id]);
     $likesRecibidos = (int) $stmt->fetchColumn();
 
-
     $postsFormateados = [];
     foreach ($posts as $p){
         $postId = (int) $p["id"];
         $postsFormateados[] = [
+            'id'                => $postId,
+            'texto'             => $p['texto'],
+            'autor'             => $p['autor'],
+            'usuario_id'        => (int) $p['usuario_id'],
+            'total_likes'       => (int) $p['total_likes'],
+            'total_comentarios' => (int) $p['total_comentarios'],
+            'tiempo'            => tiempo_relativo((int) $p['segundos'], $p['fecha']),
+            'liked'             => isset($meGusta[$postId]),
+        ];
+    }
+
+    $stmtLikes = $pdo->prepare(
+    "SELECT v.id, v.texto, v.autor, v.usuario_id, v.total_likes, v.total_comentarios,
+            TIMESTAMPDIFF(SECOND, l.creado_en, NOW()) AS segundos,
+            DATE_FORMAT(l.creado_en, '%d/%m/%Y') AS fecha
+     FROM likes l
+     INNER JOIN vista_posts v ON v.id = l.post_id
+     WHERE l.usuario_id = ?
+     ORDER BY l.creado_en DESC, l.post_id DESC
+     LIMIT 50"
+    );
+    $stmtLikes->execute([$id]);
+    $likesRaw = $stmtLikes->fetchAll();
+
+    $postsLikeados = [];
+    foreach ($likesRaw as $p) {
+        $postId = (int) $p['id'];
+        $postsLikeados[] = [
             'id'                => $postId,
             'texto'             => $p['texto'],
             'autor'             => $p['autor'],
@@ -68,6 +95,7 @@ try {
             'likes_recibidos' => $likesRecibidos,
         ],
         'posts' => $postsFormateados,
+        'likes' => $postsLikeados,
     ]);
 
 } catch (Throwable $e) {
