@@ -9,12 +9,16 @@ const usuarioPerfil = document.querySelector(".usuario-perfil");
 const bioPerfil = document.querySelector(".bio-perfil");
 const publicacionesCont = document.querySelector(".publicaciones_cont");
 const perfilPrincipal = document.querySelector(".perfil_principal");
+const btnSeguir = document.getElementById("btnSeguir");
+const contadorSeguidos = document.getElementById("contador-seguidos");
+const contadorSeguidores = document.getElementById("contador-seguidores");
+
+let perfilActualId = null;
 
 const botonesTabs = document.querySelectorAll(".contenido button");
 const contenedores = {
     publicaciones: document.querySelector(".publicaciones_cont"),
     compartidos: document.querySelector(".compartidos_cont"),
-    multimedia: document.querySelector(".multimedia_cont"),
     me_gusta: document.querySelector(".me_gusta_cont"),
 };
 
@@ -75,6 +79,28 @@ function pintarListaPosts(contenedor, listaPosts, mensajeVacio) {
     });
 }
 
+function renderizarBotonSeguir(esMio, siguiendo) {
+    if (!btnSeguir) return;
+
+    if (esMio) {
+        btnSeguir.classList.add("oculto");
+        return;
+    }
+
+    btnSeguir.classList.remove("oculto");
+    btnSeguir.classList.toggle("siguiendo", Boolean(siguiendo));
+    btnSeguir.textContent = siguiendo ? "Siguiendo" : "Seguir";
+}
+
+function actualizarMetricasSeguidores(totalSeguidos, totalSeguidores) {
+    if (contadorSeguidos) {
+        contadorSeguidos.innerHTML = `<strong>${Number(totalSeguidos)}</strong> Seguidos`;
+    }
+    if (contadorSeguidores) {
+        contadorSeguidores.innerHTML = `<strong>${Number(totalSeguidores)}</strong> Seguidores`;
+    }
+}
+
 async function cargarPerfil(){
     // Permite abrir ?id=3 si visitas otro perfil desde un enlace
     const params = new URLSearchParams(window.location.search);
@@ -99,8 +125,12 @@ async function cargarPerfil(){
             return;
         }
 
-        const { perfil, posts, likes, es_mio } = datos;
+        const { perfil, posts, likes, es_mio, siguiendo } = datos;
 
+        perfilActualId = perfil.id;
+        actualizarMetricasSeguidores(perfil.total_seguidos, perfil.total_seguidores);
+        renderizarBotonSeguir(es_mio, siguiendo);
+        
         // 1. Pintar datos reales del usuario
         nombrePerfil.textContent = es_mio ? `${perfil.usuario} (tú)` : perfil.usuario;
         usuarioPerfil.textContent = `@${perfil.usuario}`;
@@ -155,9 +185,44 @@ if (perfilPrincipal) {
     });
 }
 
+if (btnSeguir) {
+    btnSeguir.addEventListener("click", async function () {
+        if (!perfilActualId) return;
+
+        btnSeguir.disabled = true;
+        try {
+            const formData = new FormData();
+            formData.append("usuario_id", perfilActualId);
+
+            const respuesta = await fetch("backend/seguir.php", {
+                method: "POST",
+                body: formData
+            });
+
+            if (respuesta.status === 401) {
+                window.location.href = "iniciosesion.html";
+                return;
+            }
+
+            const resultado = await respuesta.json();
+            if (respuesta.ok && resultado.success) {
+                renderizarBotonSeguir(false, Boolean(resultado.siguiendo));
+                actualizarMetricasSeguidores(
+                    resultado.total_seguidos,
+                    resultado.total_seguidores
+                );
+            }
+        } catch (error) {
+            console.error("Error al actualizar seguimiento:", error);
+        } finally {
+            btnSeguir.disabled = false;
+        }
+    });
+}
+
 botonesTabs.forEach(function (boton){
     boton.addEventListener("click", function (){
-        const claveTab = ["publicaciones", "compartidos", "multimedia", "me_gusta"]
+        const claveTab = ["publicaciones", "compartidos", "me_gusta"]
             .find(function (nombre) {
                 return boton.classList.contains(nombre);
             });

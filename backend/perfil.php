@@ -42,6 +42,57 @@ try {
     $stmt->execute([$id]);
     $likesRecibidos = (int) $stmt->fetchColumn();
 
+    // Seguidores (usuarios que siguen a $id) y seguidos (usuarios a los que sigue $id)
+    $stmtSeguidores = $pdo->prepare('SELECT COUNT(*) FROM seguidores WHERE seguido_id = ?');
+    $stmtSeguidores->execute([$id]);
+    $totalSeguidores = (int) $stmtSeguidores->fetchColumn();
+
+    $stmtSeguidos = $pdo->prepare('SELECT COUNT(*) FROM seguidores WHERE seguidor_id = ?');
+    $stmtSeguidos->execute([$id]);
+    $totalSeguidos = (int) $stmtSeguidos->fetchColumn();
+
+    $siguiendo = false;
+    if ($id !== $miId) {
+        $stmtLoSigo = $pdo->prepare(
+            'SELECT 1 FROM seguidores WHERE seguidor_id = ? AND seguido_id = ?'
+        );
+        $stmtLoSigo->execute([$miId, $id]);
+        $siguiendo = (bool) $stmtLoSigo->fetchColumn();
+    }
+
+    // Listas opcionales para ver quiénes son seguidores y seguidos
+    $stmtListaSeguidores = $pdo->prepare(
+        'SELECT u.id, u.usuario
+         FROM seguidores s
+         INNER JOIN usuarios u ON u.id = s.seguidor_id
+         WHERE s.seguido_id = ?
+         ORDER BY s.creado_en DESC, u.usuario ASC
+         LIMIT 100'
+    );
+    $stmtListaSeguidores->execute([$id]);
+    $seguidoresLista = array_map(static function ($row) {
+        return [
+            'id'      => (int) $row['id'],
+            'usuario' => $row['usuario'],
+        ];
+    }, $stmtListaSeguidores->fetchAll());
+
+    $stmtListaSeguidos = $pdo->prepare(
+        'SELECT u.id, u.usuario
+         FROM seguidores s
+         INNER JOIN usuarios u ON u.id = s.seguido_id
+         WHERE s.seguidor_id = ?
+         ORDER BY s.creado_en DESC, u.usuario ASC
+         LIMIT 100'
+    );
+    $stmtListaSeguidos->execute([$id]);
+    $seguidosLista = array_map(static function ($row) {
+        return [
+            'id'      => (int) $row['id'],
+            'usuario' => $row['usuario'],
+        ];
+    }, $stmtListaSeguidos->fetchAll());
+    
     $postsFormateados = [];
     foreach ($posts as $p){
         $postId = (int) $p["id"];
@@ -93,9 +144,13 @@ try {
             'desde'           => $perfil['desde'],
             'total_posts'     => $totalPosts,
             'likes_recibidos' => $likesRecibidos,
+            'total_seguidores' => $totalSeguidores,
+            'total_seguidos'   => $totalSeguidos,
         ],
         'posts' => $postsFormateados,
         'likes' => $postsLikeados,
+        'seguidores'=> $seguidoresLista,
+        'seguidos'  => $seguidosLista,
     ]);
 
 } catch (Throwable $e) {
