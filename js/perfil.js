@@ -8,6 +8,7 @@ const nombrePerfil = document.querySelector(".nombre-perfil");
 const usuarioPerfil = document.querySelector(".usuario-perfil");
 const bioPerfil = document.querySelector(".bio-perfil");
 const publicacionesCont = document.querySelector(".publicaciones_cont");
+const perfilPrincipal = document.querySelector(".perfil_principal");
 
 const botonesTabs = document.querySelectorAll(".contenido button");
 const contenedores = {
@@ -56,6 +57,24 @@ function crearTarjetaPost(post){
     return article;
 }
 
+function pintarListaPosts(contenedor, listaPosts, mensajeVacio) {
+    if (!contenedor) return;
+
+    contenedor.innerHTML = "";
+    if (!listaPosts || listaPosts.length === 0) {
+        const vacio = document.createElement("p");
+        vacio.className = "post-texto";
+        vacio.style.padding = "20px";
+        vacio.textContent = mensajeVacio;
+        contenedor.appendChild(vacio);
+        return;
+    }
+
+    listaPosts.forEach(function (post) {
+        contenedor.appendChild(crearTarjetaPost(post));
+    });
+}
+
 async function cargarPerfil(){
     // Permite abrir ?id=3 si visitas otro perfil desde un enlace
     const params = new URLSearchParams(window.location.search);
@@ -80,7 +99,7 @@ async function cargarPerfil(){
             return;
         }
 
-        const { perfil, posts, es_mio } = datos;
+        const { perfil, posts, likes, es_mio } = datos;
 
         // 1. Pintar datos reales del usuario
         nombrePerfil.textContent = es_mio ? `${perfil.usuario} (tú)` : perfil.usuario;
@@ -89,27 +108,63 @@ async function cargarPerfil(){
         document.title = `@${perfil.usuario} - Tikray`;
 
         // 2. Pintar publicaciones reales
-        publicacionesCont.innerHTML = '';
-        if (!posts || posts.length === 0) {
-            const vacio = document.createElement('p');
-            vacio.className = 'post-texto';
-            vacio.style.padding = '20px';
-            vacio.textContent = 'Este usuario todavía no ha publicado nada.';
-            publicacionesCont.appendChild(vacio);
-        } else {
-            posts.forEach(function (post) {
-                publicacionesCont.appendChild(crearTarjetaPost(post));
-            });
-        }
+        pintarListaPosts(publicacionesCont, posts, "Este usuario todavía no ha publicado nada");
+        // Pintar la pestaña "Me gusta" con `likes`
+        pintarListaPosts(contenedores.me_gusta, likes, "Todavía no hay publicaciones con me gusta");
     } catch (error) {
         console.error('Error al cargar el perfil:', error);
         nombrePerfil.textContent = 'Error de conexión';
     } 
 }
 
+// Manejar clics en .boton-like dentro del perfil
+if (perfilPrincipal) {
+    perfilPrincipal.addEventListener("click", async function (evento) {
+        const botonLike = evento.target.closest(".boton-like");
+        if (!botonLike || !botonLike.dataset.id) return;
+
+        botonLike.disabled = true;
+        try {
+            const formData = new FormData();
+            formData.append("post_id", botonLike.dataset.id);
+
+            const respuesta = await fetch("backend/dar_like.php", {
+                method: "POST",
+                body: formData
+            });
+
+            if (respuesta.status === 401) {
+                window.location.href = "iniciosesion.html";
+                return;
+            }
+
+            const resultado = await respuesta.json();
+            if (respuesta.ok && resultado.success) {
+                const estaActivo = Boolean(resultado.liked);
+                botonLike.classList.toggle("activo", estaActivo);
+                const numero = botonLike.querySelector(".numero-likes");
+                if (numero) {
+                    numero.textContent = Number(resultado.total_likes);
+                }
+            }
+        } catch (error) {
+            console.error("Error al actualizar el me gusta:", error);
+        } finally {
+            botonLike.disabled = false;
+        }
+    });
+}
+
 botonesTabs.forEach(function (boton){
     boton.addEventListener("click", function (){
-        mostrarTab(boton.className.trim());
+        const claveTab = ["publicaciones", "compartidos", "multimedia", "me_gusta"]
+            .find(function (nombre) {
+                return boton.classList.contains(nombre);
+            });
+
+        if (claveTab) {
+            mostrarTab(claveTab);
+        }
     });
 });
 
