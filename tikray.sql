@@ -15,7 +15,7 @@ SET SESSION sql_mode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_I
 
 -- Se borra la versión anterior para poder reimportar sin errores
 -- (OJO: esto borra los datos que ya existieran en la base tikray)
-DROP DATABASE IF EXISTS tikray;
+--DROP DATABASE IF EXISTS tikray;
 
 CREATE DATABASE tikray
     CHARACTER SET utf8mb4
@@ -108,26 +108,26 @@ CREATE TABLE comentarios (
 ) ENGINE = InnoDB;
 
 -- ==========================================================
---  5. SESIONES
---  "Quién está conectado". Cuando alguien inicia sesión, PHP
---  genera un token aleatorio y lo guarda aquí; el navegador lo
---  manda en una cookie. Al cerrar sesión, se borra la fila.
---  - token CHAR(64): un hash SHA-256 en hexadecimal.
---  - expira_en: permite caducar sesiones viejas.
---  - El token NO es la contraseña: si alguien lo roba, solo
---    puede cerrar esa sesión, no cambiar la contraseña.
+--  5. SEGUIDORES
 -- ==========================================================
-CREATE TABLE sesiones (
-    token      CHAR(64)     PRIMARY KEY,
-    usuario_id INT UNSIGNED NOT NULL,
-    creado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    expira_en  DATETIME     NOT NULL,
+CREATE TABLE seguidores (
+    seguidor_id INT UNSIGNED NOT NULL,
+    seguido_id  INT UNSIGNED NOT NULL,
+    creado_en   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT fk_sesiones_usuario
-        FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+    PRIMARY KEY (seguidor_id, seguido_id),
+    KEY idx_seguidores_seguido (seguido_id),
+
+    CONSTRAINT fk_seguidores_seguidor
+        FOREIGN KEY (seguidor_id) REFERENCES usuarios (id)
         ON DELETE CASCADE,
 
-    INDEX idx_sesiones_usuario (usuario_id)
+    CONSTRAINT fk_seguidores_seguido
+        FOREIGN KEY (seguido_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT chk_no_auto_seguir
+        CHECK (seguidor_id <> seguido_id)
 ) ENGINE = InnoDB;
 
 -- ==========================================================
