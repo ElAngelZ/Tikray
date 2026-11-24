@@ -19,6 +19,8 @@ const verifContrasena = document.getElementById('verifContrasena');
 const botonEntrar = document.getElementById('boton-entrar');
 const botonCambiar = document.getElementById('boton-cambiar');
 
+const pantallaCarga = document.getElementById("pantalla-carga");
+
 // true = se está registrando, false = está iniciando sesión, variable solo para saber que mostrar
 let enRegistro = false;
 
@@ -133,9 +135,48 @@ formulario.addEventListener('submit', async function (evento) {
         } else
             mostrarError(resultado.message);
     } else {
-        if (resultado.success)
-            window.location.href = 'tikrayprinc.html'; 
-        else
+        if (resultado.success){
+            mostrarPantallaCarga();
+            setTimeout(()=> {
+                window.location.replace("tikrayprinc.html");
+            }, 367);
+        }else
             mostrarError(resultado.message);
     }
 });
+
+function ocultarPantallaCarga(){
+    if (pantallaCarga)
+        pantallaCarga.classList.add("oculto");
+}
+
+function mostrarPantallaCarga(){
+    if (pantallaCarga)
+        pantallaCarga.classList.remove("oculto");
+}
+
+async function verifSesionActiva(){
+    const espera = new Promise(resolve => setTimeout(resolve, 670)); //espera de la pantalla de carga
+    
+    try{
+        const [respuesta] = await Promise.all([
+            fetch("backend/estado_sesion.php"), espera]);
+        if (!respuesta.ok){
+            ocultarPantallaCarga();
+            return;
+        }    
+
+        const datos = await respuesta.json();
+        if (datos.success && datos.autenticado){
+            window.location.replace("tikrayprinc.html");
+            return;
+        }
+    }catch (error){
+        await espera;
+        console.error("No se pudo verificar la sesión: ",error);
+    }
+
+    ocultarPantallaCarga();
+}
+
+verifSesionActiva();

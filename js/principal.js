@@ -33,9 +33,15 @@ function actualizarContador() {
 
 
 // Publica el post nuevo arriba de la lista.
-function crearPost(texto, autor, postId) {
+function crearPost(texto, autor, postId, opciones = {}) {
     const post = document.createElement('article');
     post.className = 'post';
+
+    const tiempo = opciones.tiempo || "ahora";
+    const likes = Number(opciones.totalLikes ?? 0);
+    const comentarios = Number(opciones.totalComentarios ?? 0);
+    const liked = Boolean(opciones.liked);
+    const usuarioId = opciones.usuarioId;
 
     post.innerHTML = `
         <div class="avatar"></div>
@@ -47,24 +53,74 @@ function crearPost(texto, autor, postId) {
             </div>
             <p class="post-texto"></p>
             <div class="post-botones">
-                <button type="button" class="boton-accion">💬</button>
+                <button type="button" class="boton-accion">💬 ${comentarios}</button>
                 <button type="button" class="boton-accion">🔁</button>
-                <button type="button" class="boton-accion boton-like" data-id="">❤️ <span class="numero-likes">0</span></button>
+                <button type="button" class="boton-accion boton-like${liked ? ' activo' : ''}" data-id="">❤️ <span class="numero-likes">${likes}</span></button>
             </div>
         </div>
     `;
 
-    // textContent (y no innerHTML) para que nadie pueda meter código en su post
-    post.querySelector(".nombre").textContent = autor;
+    const nombreEl = post.querySelector(".nombre");
+    if (usuarioId){
+        const enlace = document.createElement("a");
+        enlace.href = `tikrayperfil.html?id=${encodeURIComponent(usuarioId)}`;
+        enlace.textContent = autor;
+        nombreEl.appendChild(enlace);
+    }else
+        nombreEl.textContent = autor;
+
     post.querySelector(".usuario").textContent = `@${autor}`;
-    post.querySelector('.post-texto').textContent = texto;
+    post.querySelector(".tiempo").textContent = `· ${tiempo}`;
+    post.querySelector(".post-texto").textContent = texto;
 
     const botonLike = post.querySelector('.boton-like');
-    if (botonLike && postId){
+    if (botonLike && postId)
         botonLike.dataset.id = postId;
-    }
 
     return post;
+}
+
+async function cargarPostsReales(){
+    if (!listaPosts)
+        return;
+
+    try{
+        const respuesta = await fetch("backend/cargar_feed.php");
+
+        if (respuesta.status === 401){
+            window.location.replace("iniciosesion.html");
+            return;
+        }
+
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !datos.success)
+            return
+
+        listaPosts.innerHTML = "";
+
+        if (!datos.posts || datos.posts.length=== 0){
+            const vacio = document.createElement("p");
+            vacio.className = "post-texto";
+            vacio.style.padding = "20px";
+            vacio.textContent = "Todavía no hay publicaciones";
+            listaPosts.appendChild(vacio);
+            return;
+        }
+
+        datos.posts.forEach(function (p){
+            listaPosts.appendChild(
+                crearPost(p.texto, p.autor, p.id, {
+                    tiempo: p.tiempo,
+                    totalLikes: p.total_likes,
+                    totalComentarios: p.total_comentarios,
+                    liked: p.liked,
+                    usuarioId: p.usuario_id
+                })
+            );
+        });
+    }catch (error){
+        console.error("Error al cargar los posts: ", error);
+    }
 }
 
 async function publicar(evento) {
@@ -105,25 +161,55 @@ async function publicar(evento) {
     }
 }
 
-
 // Da y quita me gusta.
-function darLike(botonLike) {
+async function darLike(botonLike) {
+    const postId = botonLike.dataset.id;
     const numero = botonLike.querySelector('.numero-likes');
-    let likes = Number(numero.textContent);
-
-    if (botonLike.classList.contains('activo')) {
-        // Ya tenía like: se lo quitamos
-        botonLike.classList.remove('activo');
-        likes = likes - 1;
-    } else {
-        // No tenía like: se lo ponemos
-        botonLike.classList.add('activo');
-        likes = likes + 1;
+    
+    //Si es un post de ejemplo sin BD, solo alterna visualmente
+    if (!postId){
+        let likes = Number(numero.textContent);
+        if (botonLike.classList.contains('activo')) { //Ya tenía like: se lo quitamos
+            botonLike.classList.remove('activo');
+            likes = likes - 1;
+        }else{ //No tenía like: se lo ponemos
+            botonLike.classList.add('activo');
+            likes = likes + 1;
+        }
+        numero.textContent = likes;
+        return;
     }
 
-    numero.textContent = likes;
-}
+    botonLike.disabled = true; //Bloqueo temporal del botonpara procesar el like
+    try{
+        const formData = new FormData();
+        formData.append("post_id", postId);
 
+        const respuesta = await fetch("backend/dar_like.php",{
+            method: "POST",
+            body: formData
+        });
+
+        if (respuesta.status === 401){
+            window.location.replace("iniciosesion.html");
+            return;
+        }
+
+        const resultado = await respuesta.json();
+        if(!respuesta.ok || !resultado.success){
+            alert(resultado.message || "No se pudo actualizar el me gusta");
+            return;
+        }
+
+        botonLike.classList.toggle("activo", Boolean(resultado.liked));
+        numero.textContent = Number(resultado.total_likes);
+    }catch (error){
+        console.error("Error al dar like: ", error);
+        alert("Error de conexión con el servidor");
+    }finally{
+        botonLike.disabled = false;
+    }
+}
 
 //  Filtra los posts con el buscador.
 function buscarPosts() {
@@ -131,14 +217,20 @@ function buscarPosts() {
     const posts = listaPosts.querySelectorAll('.post');
 
     posts.forEach(function (post) {
-        const textoDelPost = post.textContent.toLowerCase();
-        const coincide = textoDelPost.includes(palabra);
+        const texto = (post.querySelector(".post-texto")?.textContent || "").toLowerCase();
+        const nombre = (post.querySelector(".nombre")?.textContent || "").toLowerCase();
+        const usuario = (post.querySelector(".usuario")?.textContent || "").toLowerCase();
+
+        const coincide = 
+            palabra === "" ||
+            texto.includes(palabra) ||
+            nombre.includes(palabra) ||
+            usuario.includes(palabra);
 
         // Si no coincide con lo que se busca, se esconde
         post.classList.toggle('oculto', !coincide);
     });
 }
-
 
 // Eventos
 cajaTexto.addEventListener('input', actualizarContador);
@@ -155,3 +247,5 @@ listaPosts.addEventListener('click', function (evento) {
 
 // Dejar el contador listo al abrir la página
 actualizarContador();
+// Al abrir, reemplaza los posts estáticos por los reales
+cargarPostsReales();
