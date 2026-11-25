@@ -220,14 +220,13 @@ a:focus-visible {
     border-bottom: 1px solid var(--borde);
 }
 
+
 /* ---------- Pestañas (Todas / Menciones) y lista ---------- */
-/* Dos columnas: arriba los 2 botones, abajo las notificaciones a lo ancho */
 .noti-princ {
     display: grid;
     grid-template-columns: 1fr 1fr;
 }
 
-/* Div vacío que viene en el HTML: no ocupa lugar */
 .partes-notif {
     display: none;
 }
@@ -245,13 +244,13 @@ a:focus-visible {
 
 .noti-princ > button:hover {
     background: var(--lila-claro);
+    color: var(--lila-texto);
 }
 
 .noti-princ > button.activo {
     color: var(--texto);
 }
 
-/* Barrita lila debajo de la pestaña activa */
 .noti-princ > button.activo::after {
     content: "";
     position: absolute;
@@ -267,43 +266,60 @@ a:focus-visible {
 .noti-todas,
 .noti_menciones {
     grid-column: 1 / -1;
+    display: block;
 }
 
 /* ---------- Una notificación ---------- */
-.noti-todas,
-.noti_menciones > div {
+.noti-item {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 6px 12px;
+    gap: 12px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--borde);
     transition: background var(--rapido);
 }
 
-.noti-todas:hover,
-.noti_menciones > div:hover {
+.noti-item:last-child {
+    border-bottom: none;
+}
+
+.noti-item:hover {
     background: var(--hover);
 }
 
-/* Etiqueta de arriba: "Nueva publicacion" con puntito lila */
-.noti-todas > p:first-child,
-.noti_menciones > div > p:first-child {
-    flex-basis: 100%;
+.noti-item.no-leida {
+    background: var(--lila-claro);
+}
+
+.noti-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--lila-texto);
 }
 
-.noti-todas > p:first-child::before,
-.noti_menciones > div > p:first-child::before {
+.noti-etiqueta::before {
     content: "";
-    display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 8px;
     border-radius: 50%;
     background: var(--lila);
+}
+
+.noti-extracto {
+    margin-top: 6px;
+    color: var(--texto-suave);
+    font-size: 0.93rem;
+}
+
+.noti-vacio {
+    padding: 24px 20px;
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: 0.95rem;
 }
 
 /* ---------- Avatar y datos del post (mismos que en el inicio) ---------- */

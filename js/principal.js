@@ -342,10 +342,18 @@ async function publicar(evento) {
             return;
         }
 
+        const avatarEnPagina =
+            document.querySelector('#form-post .avatar')?.getAttribute('src') ||
+            document.querySelector('.menu .avatar')?.getAttribute('src') ||
+            'img/jose_torres.jpg';
+
         const autorReal = resultado.autor || 'usuario';
+        const avatarReal = resultado.avatar || avatarEnPagina;
+
         listaPosts.prepend(
             crearPost(texto, autorReal, resultado.post_id, {
-                usuarioId: resultado.usuario_id
+                usuarioId: resultado.usuario_id,
+                avatar: avatarReal
             })
         );
         cajaTexto.value = '';

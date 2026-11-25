@@ -10,6 +10,157 @@ const widgetsDerecha = document.querySelectorAll('.barra-derecha .tarjeta-widget
 
 let temporizadorBusqueda = null;
 
+function crearElementoComentarioSearch(com) {
+    const item = document.createElement('div');
+    item.className = 'comentario-item';
+    item.style.cssText = 'display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--borde);font-size:0.88rem;';
+
+    const img = document.createElement('img');
+    img.className = 'avatar';
+    img.src = com.avatar || 'img/jose_torres.jpg';
+    img.alt = com.autor ? `Avatar de ${com.autor}` : 'Avatar';
+    img.width = 28;
+    img.height = 28;
+    img.style.cssText = 'width:28px;height:28px;';
+
+    const cuerpo = document.createElement('div');
+    cuerpo.style.flex = '1';
+
+    const cabecera = document.createElement('div');
+    cabecera.style.cssText = 'display:flex;gap:6px;margin-bottom:2px;';
+
+    const autorSpan = document.createElement('strong');
+    autorSpan.textContent = `@${com.autor || 'usuario'}`;
+
+    const tiempoSpan = document.createElement('span');
+    tiempoSpan.className = 'tiempo';
+    tiempoSpan.textContent = `· ${com.tiempo || 'ahora'}`;
+
+    const textoP = document.createElement('p');
+    textoP.textContent = com.texto || '';
+    textoP.style.margin = '0';
+
+    cabecera.append(autorSpan, tiempoSpan);
+    cuerpo.append(cabecera, textoP);
+    item.append(img, cuerpo);
+    return item;
+}
+
+function alternarComentariosSearch(postEl, postId) {
+    if (!postEl || !postId) return;
+
+    let panel = postEl.querySelector('.panel-comentarios');
+    if (panel) {
+        panel.classList.toggle('oculto');
+        if (!panel.classList.contains('oculto')) {
+            const input = panel.querySelector('input[name="texto"]');
+            if (input) input.focus();
+        }
+        return;
+    }
+
+    panel = document.createElement('div');
+    panel.className = 'panel-comentarios';
+    panel.style.marginTop = '10px';
+
+    const listaCom = document.createElement('div');
+    listaCom.className = 'lista-comentarios';
+    listaCom.textContent = 'Cargando comentarios...';
+    listaCom.style.cssText = 'font-size:0.85rem;color:var(--texto-suave);margin-bottom:8px;';
+
+    const formCom = document.createElement('form');
+    formCom.className = 'form-comentario';
+    formCom.style.cssText = 'display:flex;gap:8px;margin-top:6px;';
+
+    const inputCom = document.createElement('input');
+    inputCom.type = 'text';
+    inputCom.name = 'texto';
+    inputCom.placeholder = 'Escribe una respuesta...';
+    inputCom.maxLength = 280;
+    inputCom.required = true;
+    inputCom.style.cssText =
+        'flex:1;padding:7px 12px;border-radius:999px;border:1px solid var(--borde);background:var(--foco);color:var(--texto);font-family:inherit;font-size:0.88rem;';
+
+    const btnCom = document.createElement('button');
+    btnCom.type = 'submit';
+    btnCom.className = 'boton-publicar';
+    btnCom.textContent = 'Responder';
+    btnCom.style.padding = '6px 14px';
+
+    formCom.append(inputCom, btnCom);
+    panel.append(listaCom, formCom);
+    postEl.querySelector('.post-cuerpo').appendChild(panel);
+
+    fetch(`backend/cargar_comentarios.php?post_id=${encodeURIComponent(postId)}`)
+        .then(function (res) {
+            if (res.status === 401) {
+                window.location.replace('iniciosesion.html');
+                return null;
+            }
+            return res.json();
+        })
+        .then(function (datos) {
+            if (!datos) return;
+            listaCom.innerHTML = '';
+            if (!datos.success || !datos.comentarios || datos.comentarios.length === 0) {
+                listaCom.textContent = 'Sin comentarios todavía.';
+                return;
+            }
+            datos.comentarios.forEach(function (c) {
+                listaCom.appendChild(crearElementoComentarioSearch(c));
+            });
+        })
+        .catch(function (err) {
+            console.error('Error al cargar comentarios:', err);
+            listaCom.textContent = 'No se pudieron cargar los comentarios.';
+        });
+
+    formCom.addEventListener('submit', async function (evento) {
+        evento.preventDefault();
+        const textoCom = inputCom.value.trim();
+        if (!textoCom) return;
+
+        btnCom.disabled = true;
+        try {
+            const fd = new FormData();
+            fd.append('post_id', postId);
+            fd.append('texto', textoCom);
+
+            const res = await fetch('backend/procesar_comentario.php', {
+                method: 'POST',
+                body: fd
+            });
+
+            if (res.status === 401) {
+                window.location.replace('iniciosesion.html');
+                return;
+            }
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                alert(data.message || 'No se pudo publicar el comentario.');
+                return;
+            }
+
+            if (listaCom.textContent === 'Sin comentarios todavía.' || listaCom.textContent === 'Cargando comentarios...') {
+                listaCom.innerHTML = '';
+            }
+            listaCom.appendChild(crearElementoComentarioSearch(data.comentario));
+            inputCom.value = '';
+
+            const numEl = postEl.querySelector('.numero-comentarios');
+            if (numEl && typeof data.total_comentarios !== 'undefined') {
+                numEl.textContent = Number(data.total_comentarios);
+            }
+        } catch (err) {
+            console.error('Error al enviar comentario:', err);
+            alert('Error de conexión con el servidor.');
+        } finally {
+            btnCom.disabled = false;
+        }
+    });
+}
+
 function crearTarjetaUsuario(usuarioObj) {
     const card = document.createElement('div');
     card.className = 'resultado-usuario-card';
@@ -51,6 +202,7 @@ function crearTarjetaPost(post) {
     const activoLike = post.liked ? ' activo' : '';
     const activoRepost = post.reposted ? ' activo' : '';
     const totalReposts = Number(post.total_reposts ?? 0);
+    const totalComentarios = Number(post.total_comentarios ?? 0);
 
     article.innerHTML = `
         <img class="avatar" alt="" width="40" height="40">
@@ -62,7 +214,7 @@ function crearTarjetaPost(post) {
             </div>
             <p class="post-texto"></p>
             <div class="post-botones">
-                <button type="button" class="boton-accion">💬 ${Number(post.total_comentarios ?? 0)}</button>
+                <button type="button" class="boton-accion boton-comentar" data-id="${post.id}">💬 <span class="numero-comentarios">${totalComentarios}</span></button>
                 <button type="button" class="boton-accion boton-repost${activoRepost}" data-id="${post.id}">🔁 <span class="numero-reposts">${totalReposts}</span></button>
                 <button type="button" class="boton-accion boton-like${activoLike}" data-id="${post.id}">❤️ <span class="numero-likes">${Number(post.total_likes ?? 0)}</span></button>
             </div>
@@ -280,6 +432,14 @@ document.addEventListener('click', async function (evento) {
     }
 
     if (!timelineResultados || !timelineResultados.contains(evento.target)) {
+        return;
+    }
+
+    const botonComentar = evento.target.closest('.boton-comentar');
+    if (botonComentar) {
+        const postEl = botonComentar.closest('.post');
+        const postId = botonComentar.dataset.id || postEl?.dataset.postId;
+        alternarComentariosSearch(postEl, postId);
         return;
     }
 

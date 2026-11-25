@@ -1,5 +1,5 @@
 /* ==========================================================
-   PERFIL.JS - Lógica de perfil, seguir, avatar y pestañas
+   PERFIL.JS - Lógica de perfil, seguir, avatar, pestañas y acciones
    Archivo HTML: tikrayperfil.html
    ========================================================== */
 
@@ -28,10 +28,166 @@
 
     let perfilActualId = null;
 
+    function crearElementoComentarioPerfil(com) {
+        const item = document.createElement('div');
+        item.className = 'comentario-item';
+        item.style.cssText = 'display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--borde);font-size:0.88rem;';
+
+        const img = document.createElement('img');
+        img.className = 'avatar';
+        img.src = com.avatar || 'img/jose_torres.jpg';
+        img.alt = com.autor ? `Avatar de ${com.autor}` : 'Avatar';
+        img.width = 28;
+        img.height = 28;
+        img.style.cssText = 'width:28px;height:28px;';
+
+        const cuerpo = document.createElement('div');
+        cuerpo.style.flex = '1';
+
+        const cabecera = document.createElement('div');
+        cabecera.style.cssText = 'display:flex;gap:6px;margin-bottom:2px;';
+
+        const autorSpan = document.createElement('strong');
+        autorSpan.textContent = `@${com.autor || 'usuario'}`;
+
+        const tiempoSpan = document.createElement('span');
+        tiempoSpan.className = 'tiempo';
+        tiempoSpan.textContent = `· ${com.tiempo || 'ahora'}`;
+
+        const textoP = document.createElement('p');
+        textoP.textContent = com.texto || '';
+        textoP.style.margin = '0';
+
+        cabecera.append(autorSpan, tiempoSpan);
+        cuerpo.append(cabecera, textoP);
+        item.append(img, cuerpo);
+        return item;
+    }
+
+    function alternarComentariosPerfil(postEl, postId) {
+        if (!postEl || !postId) return;
+
+        let panel = postEl.querySelector('.panel-comentarios');
+        if (panel) {
+            panel.classList.toggle('oculto');
+            if (!panel.classList.contains('oculto')) {
+                const input = panel.querySelector('input[name="texto"]');
+                if (input) input.focus();
+            }
+            return;
+        }
+
+        panel = document.createElement('div');
+        panel.className = 'panel-comentarios';
+        panel.style.marginTop = '10px';
+
+        const listaCom = document.createElement('div');
+        listaCom.className = 'lista-comentarios';
+        listaCom.textContent = 'Cargando comentarios...';
+        listaCom.style.cssText = 'font-size:0.85rem;color:var(--texto-suave);margin-bottom:8px;';
+
+        const formCom = document.createElement('form');
+        formCom.className = 'form-comentario';
+        formCom.style.cssText = 'display:flex;gap:8px;margin-top:6px;';
+
+        const inputCom = document.createElement('input');
+        inputCom.type = 'text';
+        inputCom.name = 'texto';
+        inputCom.placeholder = 'Escribe una respuesta...';
+        inputCom.maxLength = 280;
+        inputCom.required = true;
+        inputCom.style.cssText =
+            'flex:1;padding:7px 12px;border-radius:999px;border:1px solid var(--borde);background:var(--foco);color:var(--texto);font-family:inherit;font-size:0.88rem;';
+
+        const btnCom = document.createElement('button');
+        btnCom.type = 'submit';
+        btnCom.className = 'boton-publicar';
+        btnCom.textContent = 'Responder';
+        btnCom.style.padding = '6px 14px';
+
+        formCom.append(inputCom, btnCom);
+        panel.append(listaCom, formCom);
+        postEl.querySelector('.post-cuerpo').appendChild(panel);
+
+        fetch(`backend/cargar_comentarios.php?post_id=${encodeURIComponent(postId)}`)
+            .then(function (res) {
+                if (res.status === 401) {
+                    window.location.replace('iniciosesion.html');
+                    return null;
+                }
+                return res.json();
+            })
+            .then(function (datos) {
+                if (!datos) return;
+                listaCom.innerHTML = '';
+                if (!datos.success || !datos.comentarios || datos.comentarios.length === 0) {
+                    listaCom.textContent = 'Sin comentarios todavía.';
+                    return;
+                }
+                datos.comentarios.forEach(function (c) {
+                    listaCom.appendChild(crearElementoComentarioPerfil(c));
+                });
+            })
+            .catch(function (err) {
+                console.error('Error al cargar comentarios en perfil:', err);
+                listaCom.textContent = 'No se pudieron cargar los comentarios.';
+            });
+
+        formCom.addEventListener('submit', async function (evento) {
+            evento.preventDefault();
+            const textoCom = inputCom.value.trim();
+            if (!textoCom) return;
+
+            btnCom.disabled = true;
+            try {
+                const fd = new FormData();
+                fd.append('post_id', postId);
+                fd.append('texto', textoCom);
+
+                const res = await fetch('backend/procesar_comentario.php', {
+                    method: 'POST',
+                    body: fd
+                });
+
+                if (res.status === 401) {
+                    window.location.replace('iniciosesion.html');
+                    return;
+                }
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'No se pudo publicar el comentario.');
+                    return;
+                }
+
+                if (listaCom.textContent === 'Sin comentarios todavía.' || listaCom.textContent === 'Cargando comentarios...') {
+                    listaCom.innerHTML = '';
+                }
+                listaCom.appendChild(crearElementoComentarioPerfil(data.comentario));
+                inputCom.value = '';
+
+                if (typeof data.total_comentarios !== 'undefined') {
+                    document.querySelectorAll(`.post[data-post-id="${postId}"] .numero-comentarios`)
+                        .forEach(function (numEl) {
+                            numEl.textContent = Number(data.total_comentarios);
+                        });
+                }
+            } catch (err) {
+                console.error('Error al enviar comentario en perfil:', err);
+                alert('Error de conexión con el servidor.');
+            } finally {
+                btnCom.disabled = false;
+            }
+        });
+    }
+
     function crearPostPerfil(p) {
         const art = document.createElement('article');
         art.className = 'post';
         art.dataset.postId = p.id;
+
+        const activoLike = p.liked ? ' activo' : '';
+        const activoRepost = p.reposted ? ' activo' : '';
 
         art.innerHTML = `
             <img class="avatar" alt="" width="40" height="40">
@@ -43,9 +199,9 @@
                 </div>
                 <p class="post-texto"></p>
                 <div class="post-botones">
-                    <span class="boton-accion">💬 ${Number(p.total_comentarios ?? 0)}</span>
-                    <button type="button" class="boton-accion boton-repost${p.reposted ? ' activo' : ''}" data-id="${p.id}">🔁 <span class="numero-reposts">${Number(p.total_reposts ?? 0)}</span></button>
-                    <button type="button" class="boton-accion boton-like${p.liked ? ' activo' : ''}" data-id="${p.id}">❤️ <span class="numero-likes">${Number(p.total_likes ?? 0)}</span></button>
+                    <button type="button" class="boton-accion boton-comentar" data-id="${p.id}">💬 <span class="numero-comentarios">${Number(p.total_comentarios ?? 0)}</span></button>
+                    <button type="button" class="boton-accion boton-repost${activoRepost}" data-id="${p.id}">🔁 <span class="numero-reposts">${Number(p.total_reposts ?? 0)}</span></button>
+                    <button type="button" class="boton-accion boton-like${activoLike}" data-id="${p.id}">❤️ <span class="numero-likes">${Number(p.total_likes ?? 0)}</span></button>
                 </div>
             </div>
         `;
@@ -141,6 +297,89 @@
             console.error('Error al cargar el perfil:', err);
         }
     }
+
+    function manejarAccionPostPerfil(contenedor) {
+        if (!contenedor) return;
+
+        contenedor.addEventListener('click', async function (evento) {
+            const botonComentar = evento.target.closest('.boton-comentar');
+            if (botonComentar) {
+                const postEl = botonComentar.closest('.post');
+                const postId = botonComentar.dataset.id || postEl?.dataset.postId;
+                alternarComentariosPerfil(postEl, postId);
+                return;
+            }
+
+            const botonLike = evento.target.closest('.boton-like');
+            if (botonLike && botonLike.dataset.id) {
+                const postId = botonLike.dataset.id;
+                botonLike.disabled = true;
+                try {
+                    const fd = new FormData();
+                    fd.append('post_id', postId);
+
+                    const res = await fetch('backend/dar_like.php', {
+                        method: 'POST',
+                        body: fd
+                    });
+                    if (res.status === 401) {
+                        window.location.replace('iniciosesion.html');
+                        return;
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        document.querySelectorAll(`.post[data-post-id="${postId}"] .boton-like`)
+                            .forEach(function (btn) {
+                                btn.classList.toggle('activo', Boolean(data.liked));
+                                const num = btn.querySelector('.numero-likes');
+                                if (num) num.textContent = Number(data.total_likes);
+                            });
+                    }
+                } catch (err) {
+                    console.error('Error al dar like en perfil:', err);
+                } finally {
+                    botonLike.disabled = false;
+                }
+                return;
+            }
+
+            const botonRepost = evento.target.closest('.boton-repost');
+            if (botonRepost && botonRepost.dataset.id) {
+                const postId = botonRepost.dataset.id;
+                botonRepost.disabled = true;
+                try {
+                    const fd = new FormData();
+                    fd.append('post_id', postId);
+
+                    const res = await fetch('backend/repost.php', {
+                        method: 'POST',
+                        body: fd
+                    });
+                    if (res.status === 401) {
+                        window.location.replace('iniciosesion.html');
+                        return;
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        document.querySelectorAll(`.post[data-post-id="${postId}"] .boton-repost`)
+                            .forEach(function (btn) {
+                                btn.classList.toggle('activo', Boolean(data.reposted));
+                                const num = btn.querySelector('.numero-reposts');
+                                if (num) num.textContent = Number(data.total_reposts);
+                            });
+                    }
+                } catch (err) {
+                    console.error('Error al repostear en perfil:', err);
+                } finally {
+                    botonRepost.disabled = false;
+                }
+            }
+        });
+    }
+
+    manejarAccionPostPerfil(contPublicaciones);
+    manejarAccionPostPerfil(contCompartidos);
+    manejarAccionPostPerfil(contMeGusta);
 
     if (btnSeguir) {
         btnSeguir.addEventListener('click', async function () {
