@@ -638,6 +638,25 @@ a:focus-visible {
     color: var(--rojo);
 }
 
+.boton-repost:hover,
+.boton-repost.activo {
+    color: #6db8ff;
+}
+
+.boton-repost:hover {
+    background: rgba(101, 241, 211, 0.12);
+}
+
+.boton-cambiar-avatar {
+    margin-top: 8px;
+    padding: 5px 12px;
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
 @keyframes aparecer-aviso {
     from {
         opacity: 0;

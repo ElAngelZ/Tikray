@@ -131,18 +131,39 @@ CREATE TABLE seguidores (
 ) ENGINE = InnoDB;
 
 -- ==========================================================
+--  6. REPOSTS
+-- ==========================================================
+CREATE TABLE reposts (
+    usuario_id INT UNSIGNED NOT NULL,
+    post_id    INT UNSIGNED NOT NULL,
+    creado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (usuario_id, post_id),
+    KEY idx_reposts_post (post_id),
+
+    CONSTRAINT fk_reposts_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_reposts_post
+        FOREIGN KEY (post_id) REFERENCES posts (id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- ==========================================================
 --  VISTA: vista_posts
 --  Junta posts + autor + contadores en una sola "tabla virtual".
 --  El PHP solo hace:  SELECT * FROM vista_posts;
 --  y ya tiene todo lo que el feed necesita, sin escribir JOINs.
 -- ==========================================================
-CREATE VIEW vista_posts AS
+CREATE OR REPLACE VIEW vista_posts AS
 SELECT
     p.id,
     p.texto,
     p.creado_en,
-    u.id      AS usuario_id,
-    u.usuario AS autor,
+    u.id        AS usuario_id,
+    u.usuario   AS autor,
+    u.avatar    AS autor_avatar,
     (SELECT COUNT(*) FROM likes       l WHERE l.post_id = p.id) AS total_likes,
     (SELECT COUNT(*) FROM comentarios c WHERE c.post_id = p.id) AS total_comentarios
 FROM posts p

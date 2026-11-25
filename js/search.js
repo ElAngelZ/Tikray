@@ -14,13 +14,19 @@ function crearTarjetaUsuario(usuarioObj) {
     card.className = 'resultado-usuario-card';
 
     card.innerHTML = `
-        <img src="img/jose_torres.jpg" alt="Avatar de usuario" class="avatar" width="40" height="40">
+        <img class="avatar" alt="" width="40" height="40">
         <div class="info-usuario-buscado">
             <a class="nombre" href=""></a>
             <span class="usuario"></span>
         </div>
     `;
 
+    const imgAvatar = card.querySelector(".avatar");
+    if (imgAvatar) {
+        imgAvatar.src = usuarioObj.avatar || "img/jose_torres.jpg";
+        imgAvatar.alt = usuarioObj.usuario ? `Avatar de ${usuarioObj.usuario}` : "Avatar";
+    }
+    
     const enlaceNombre = card.querySelector('.nombre');
     enlaceNombre.href = `tikrayperfil.html?id=${encodeURIComponent(usuarioObj.id)}`;
     enlaceNombre.textContent = usuarioObj.usuario;
@@ -36,7 +42,7 @@ function crearTarjetaPost(post) {
     const activo = post.liked ? ' activo' : '';
 
     article.innerHTML = `
-        <div class="avatar"></div>
+        <img class="avatar" alt="" width="40" height="40">
         <div class="post-cuerpo">
             <div class="post-datos">
                 <a class="nombre" href=""></a>
@@ -51,6 +57,12 @@ function crearTarjetaPost(post) {
             </div>
         </div>
     `;
+
+    const imgAvatar = article.querySelector(".avatar");
+    if (imgAvatar) {
+        imgAvatar.src = post.avatar || "img/jose_torres.jpg";
+        imgAvatar.alt = post.autor ? `Avatar de ${post.autor}` : "Avatar";
+    }
 
     const enlaceNombre = article.querySelector('.nombre');
     enlaceNombre.href = `tikrayperfil.html?id=${encodeURIComponent(post.usuario_id)}`;

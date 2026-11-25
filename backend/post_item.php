@@ -10,7 +10,7 @@
 // Posts (todos, o solo los de un usuario), los más nuevos primero.
 // Los segundos se calculan en MySQL para no depender de la zona horaria de PHP.
 function obtener_posts(PDO $pdo, $usuarioId = null) {
-    $sql = "SELECT v.id, v.texto, v.autor, v.usuario_id, v.total_likes, v.total_comentarios,
+    $sql = "SELECT v.id, v.texto, v.autor, v.autor_avatar, v.usuario_id, v.total_likes, v.total_comentarios,
                    TIMESTAMPDIFF(SECOND, v.creado_en, NOW()) AS segundos,
                    DATE_FORMAT(v.creado_en, '%d/%m/%Y') AS fecha
             FROM vista_posts v";
@@ -35,6 +35,16 @@ function ids_con_like(PDO $pdo, $usuarioId) {
     return array_flip($stmt->fetchAll(PDO::FETCH_COLUMN));
 }
 
+function ids_con_repost(PDO $pdo, int $usuarioId): array {
+    $stmt = $pdo->prepare('SELECT post_id FROM reposts WHERE usuario_id = ?');
+    $stmt->execute([$usuarioId]);
+    $ids = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $postId) {
+        $ids[(int) $postId] = true;
+    }
+    return $ids;
+}
+
 function obtener_populares(PDO $pdo) {
     $stmt = $pdo->query(
         'SELECT id, texto, autor, total_likes FROM vista_posts
@@ -54,10 +64,12 @@ function render_post($p, $meGusta) {
     $texto   = nl2br(e($p['texto']));
     $likes   = (int) $p['total_likes'];
     $coment  = (int) $p['total_comentarios'];
+    $avatarRaw = $p['autor_avatar'] ?: "img/jose_torres.jpg";
+    $avatarUrl = e($avatarRaw);
 
     echo <<<HTML
                 <article class="post">
-                    <div class="avatar"></div>
+                    <img class="avatar" src="{$avatarUrl}" alt="{$autor}" width="40" height="40">
                     <div class="post-cuerpo">
                         <div class="post-datos">
                             <span class="nombre"><a href="backend/perfil.php?id={$autorId}">{$autor}</a></span>
