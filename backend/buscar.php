@@ -21,7 +21,7 @@ try {
         $like = '%' . $q . '%';
 
         $stmtPosts = $pdo->prepare(
-            "SELECT v.id, v.texto, v.autor, v.usuario_id, v.total_likes, v.total_comentarios,
+            "SELECT v.id, v.texto, v.autor, v.autor_avatar, v.usuario_id, v.total_likes, v.total_comentarios,
                     TIMESTAMPDIFF(SECOND, v.creado_en, NOW()) AS segundos,
                     DATE_FORMAT(v.creado_en, '%d/%m/%Y') AS fecha
              FROM vista_posts v
@@ -33,7 +33,7 @@ try {
         $postsRaw = $stmtPosts->fetchAll();
 
         $stmtUsers = $pdo->prepare(
-            'SELECT id, usuario FROM usuarios WHERE usuario LIKE ? ORDER BY usuario ASC LIMIT 20'
+            'SELECT id, usuario, avatar FROM usuarios WHERE usuario LIKE ? ORDER BY usuario ASC LIMIT 20'
         );
         $stmtUsers->execute([$like]);
         $usuarios = $stmtUsers->fetchAll();
@@ -42,13 +42,18 @@ try {
     $posts = [];
     foreach ($postsRaw as $p) {
         $postId = (int) $p['id'];
+        $stmtCountRepost = $pdo->prepare('SELECT COUNT(*) FROM reposts WHERE post_id = ?');
+        $stmtCountRepost->execute([$postId]);
+        $totalReposts = (int) $stmtCountRepost->fetchColumn();
         $posts[] = [
             'id'                => $postId,
             'texto'             => $p['texto'],
             'autor'             => $p['autor'],
+            'avatar'            => $p['autor_avatar'] ?: 'img/jose_torres.jpg',
             'usuario_id'        => (int) $p['usuario_id'],
             'total_likes'       => (int) $p['total_likes'],
             'total_comentarios' => (int) $p['total_comentarios'],
+            'total_reposts'     => $totalReposts,
             'tiempo'            => tiempo_relativo((int) $p['segundos'], $p['fecha']),
             'liked'             => isset($meGusta[$postId]),
         ];
@@ -58,6 +63,7 @@ try {
         return [
             'id'      => (int) $u['id'],
             'usuario' => $u['usuario'],
+            'avatar' => $u['avatar'] ?? 'img/jose_torres.jpg'
         ];
     }, $usuarios);
 

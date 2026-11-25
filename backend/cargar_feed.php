@@ -18,13 +18,17 @@ try {
     $postsFormateados = [];
     foreach ($posts as $p){
         $postId = (int) $p["id"];
+        $stmtCountRepost = $pdo->prepare('SELECT COUNT(*) FROM reposts WHERE post_id = ?');
+        $stmtCountRepost->execute([$postId]);
+        $totalReposts = (int) $stmtCountRepost->fetchColumn();
         $postsFormateados[] = [
             "id"                => $postId,
             "texto"             => $p["texto"],
             "autor"             => $p["autor"],
+            'avatar'            => $p['autor_avatar'] ?: 'img/jose_torres.jpg',
             "usuario_id"        => (int) $p["usuario_id"],
             "total_likes"       => (int) $p["total_likes"],
-            "total comentarios" => (int) $p["total_comentarios"],
+            "total_comentarios" => (int) $p["total_comentarios"],
             "tiempo"            => tiempo_relativo((int) $p["segundos"], $p["fecha"]),
             "liked"             => isset($meGusta[$postId]),
         ];

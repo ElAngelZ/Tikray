@@ -44,7 +44,7 @@ function crearPost(texto, autor, postId, opciones = {}) {
     const usuarioId = opciones.usuarioId;
 
     post.innerHTML = `
-        <div class="avatar"></div>
+        <img class="avatar" alt="" width="40" height="40">
         <div class="post-cuerpo">
             <div class="post-datos">
                 <span class="nombre"></span>
@@ -68,6 +68,12 @@ function crearPost(texto, autor, postId, opciones = {}) {
         nombreEl.appendChild(enlace);
     }else
         nombreEl.textContent = autor;
+
+    const imgAvatar = post.querySelector(".avatar");
+    if (imgAvatar) {
+        imgAvatar.src = opciones.avatar || "img/jose_torres.jpg";
+        imgAvatar.alt = autor ? `Avatar de ${autor}` : "Avatar";
+    }
 
     post.querySelector(".usuario").textContent = `@${autor}`;
     post.querySelector(".tiempo").textContent = `· ${tiempo}`;
@@ -114,7 +120,8 @@ async function cargarPostsReales(){
                     totalLikes: p.total_likes,
                     totalComentarios: p.total_comentarios,
                     liked: p.liked,
-                    usuarioId: p.usuario_id
+                    usuarioId: p.usuario_id,
+                    avatar: p.avatar
                 })
             );
         });
