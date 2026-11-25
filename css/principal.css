@@ -395,6 +395,29 @@ a:focus-visible {
     background: rgba(249, 24, 128, 0.1);
 }
 
+/* Estado activo persistente en Me gusta y Compartir (Repost) */
+.boton-like.activo {
+    color: var(--rosa);
+    background: rgba(249, 24, 128, 0.12);
+    font-weight: 600;
+}
+
+.boton-like.activo:hover {
+    color: var(--rosa);
+    background: rgba(249, 24, 128, 0.18);
+}
+
+.boton-repost.activo {
+    color: var(--lila-texto);
+    background: var(--lila-claro);
+    font-weight: 600;
+}
+
+.boton-repost.activo:hover {
+    color: var(--lila-texto);
+    background: var(--lila-aro);
+}
+
 /* ==========================================================
    COLUMNA DERECHA: BUSCADOR Y TENDENCIAS
    ========================================================== */
