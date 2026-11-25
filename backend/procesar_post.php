@@ -1,7 +1,7 @@
 <?php
 /* ==========================================================
    PROCESAR_POST.PHP - Guarda un post nuevo
-   POST: texto   ->   JSON { success, message, post_id, autor }
+   POST: texto   ->   JSON { success, message, post_id, autor, avatar }
    ========================================================== */
 
 require_once __DIR__ . '/conexion.php';
@@ -29,10 +29,15 @@ try {
 
     notificar_menciones($pdo, $texto, $usuarioId, $postId);
 
+    $stmtAvatar = $pdo->prepare('SELECT avatar FROM usuarios WHERE id = ?');
+    $stmtAvatar->execute([$usuarioId]);
+    $avatarActual = $stmtAvatar->fetchColumn() ?: 'img/jose_torres.jpg';
+
     responder(true, 'Post publicado.', [
         'post_id'    => $postId,
         'usuario_id' => $usuarioId,
         'autor'      => $_SESSION['usuario'],
+        'avatar'     => $avatarActual,
     ]);
 } catch (Throwable $e) {
     error_log('Tikray procesar_post.php: ' . $e->getMessage());

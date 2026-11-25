@@ -11,6 +11,17 @@
 
     let filtroActual = 'todas';
 
+    function actualizarBotonesFiltro() {
+        if (btnTodas) {
+            btnTodas.classList.toggle('activo', filtroActual === 'todas');
+            btnTodas.setAttribute('aria-pressed', filtroActual === 'todas');
+        }
+        if (btnMenciones) {
+            btnMenciones.classList.toggle('activo', filtroActual === 'menciones');
+            btnMenciones.setAttribute('aria-pressed', filtroActual === 'menciones');
+        }
+    }
+
     function describirNotificacion(n) {
         const actor = `@${n.actor_usuario || 'usuario'}`;
         switch (n.tipo) {
@@ -32,7 +43,9 @@
     function crearTarjetaNotificacion(n) {
         const card = document.createElement('article');
         card.className = 'post noti-item';
-        if (!n.leida) card.classList.add('no-leida');
+        if (!n.leida) {
+            card.classList.add('no-leida');
+        }
 
         const img = document.createElement('img');
         img.className = 'avatar';
@@ -44,11 +57,15 @@
         const cuerpo = document.createElement('div');
         cuerpo.className = 'post-cuerpo';
 
+        const etiqueta = document.createElement('p');
+        etiqueta.className = 'noti-etiqueta';
+        etiqueta.textContent = n.tipo === 'mencion' ? 'Mención' : 'Actividad';
+
         const cabecera = document.createElement('div');
         cabecera.className = 'post-datos';
 
         const enlace = document.createElement('a');
-        enlace.className = 'nombre';
+        enlace.className = 'nombre noti-actor';
         enlace.href = `tikrayperfil.html?id=${encodeURIComponent(n.actor_id)}`;
         enlace.textContent = describirNotificacion(n);
 
@@ -61,7 +78,7 @@
 
         if (n.post_texto) {
             const p = document.createElement('p');
-            p.className = 'post-texto';
+            p.className = 'post-texto noti-extracto';
             p.textContent = n.post_texto;
             cuerpo.appendChild(p);
         }
@@ -72,6 +89,7 @@
 
     async function cargarNotificaciones(filtro) {
         filtroActual = filtro === 'menciones' ? 'menciones' : 'todas';
+        actualizarBotonesFiltro();
 
         if (contenedorTodas && contenedorMenciones) {
             contenedorTodas.classList.toggle('oculto', filtroActual === 'menciones');
@@ -95,8 +113,7 @@
 
             if (!datos.notificaciones || datos.notificaciones.length === 0) {
                 const vacio = document.createElement('p');
-                vacio.className = 'post-texto';
-                vacio.style.padding = '16px';
+                vacio.className = 'noti-vacio';
                 vacio.textContent = filtroActual === 'menciones'
                     ? 'No tienes menciones todavía.'
                     : 'No tienes notificaciones todavía.';
