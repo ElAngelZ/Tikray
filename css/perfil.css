@@ -593,6 +593,70 @@ a:focus-visible {
     background: rgba(249, 24, 128, 0.1);
 }
 
+.metricas-perfil {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 12px;
+    font-size: 0.94rem;
+    color: var(--texto-suave);
+}
+
+.metrica-item strong {
+    color: var(--texto);
+    font-weight: 700;
+}
+
+.boton-seguir {
+    margin-top: 14px;
+    padding: 8px 20px;
+    background: var(--lila);
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: background var(--rapido), color var(--rapido), border-color var(--rapido), transform 0.1s ease-out;
+}
+
+.boton-seguir:hover {
+    background: var(--lila-oscuro);
+}
+
+.boton-seguir:active {
+    transform: scale(0.97);
+}
+
+.boton-seguir.siguiendo {
+    background: transparent;
+    color: var(--lila-texto);
+    border: 1px solid var(--lila);
+}
+
+.boton-seguir.siguiendo:hover {
+    background: rgba(217, 48, 37, 0.1);
+    border-color: var(--rojo);
+    color: var(--rojo);
+}
+
+.boton-repost:hover,
+.boton-repost.activo {
+    color: #6db8ff;
+}
+
+.boton-repost:hover {
+    background: rgba(101, 241, 211, 0.12);
+}
+
+.boton-cambiar-avatar {
+    margin-top: 8px;
+    padding: 5px 12px;
+    background: var(--lila-claro);
+    color: var(--lila-texto);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
 @keyframes aparecer-aviso {
     from {
         opacity: 0;
