@@ -25,6 +25,7 @@
     const contCompartidos = document.querySelector('.compartidos_cont');
     const contMeGusta = document.querySelector('.me_gusta_cont');
     const buscador = document.getElementById('buscador');
+    const contenedorTendenciasPerfil = document.querySelector('.tendencias');
 
     let perfilActualId = null;
 
@@ -245,6 +246,41 @@
         if (tabPublicaciones) tabPublicaciones.classList.toggle('activo', pestana === 'publicaciones');
         if (tabCompartidos) tabCompartidos.classList.toggle('activo', pestana === 'compartidos');
         if (tabMeGusta) tabMeGusta.classList.toggle('activo', pestana === 'likes');
+    }
+
+    async function cargarTendenciasPerfil() {
+        if (!contenedorTendenciasPerfil) return;
+
+        try {
+            const res = await fetch('backend/tendencias.php');
+            if (!res.ok) return;
+            const datos = await res.json();
+            if (!datos.success || !Array.isArray(datos.tendencias)) return;
+
+            const h3 = contenedorTendenciasPerfil.querySelector('h3');
+            contenedorTendenciasPerfil.innerHTML = '';
+            if (h3) contenedorTendenciasPerfil.appendChild(h3);
+
+            datos.tendencias.forEach(function (t) {
+                const item = document.createElement('div');
+                item.className = 'tendencia';
+                item.dataset.consulta = t.consulta || t.titulo;
+
+                const smallCat = document.createElement('small');
+                smallCat.textContent = t.categoria || 'Tendencia';
+
+                const pTitulo = document.createElement('p');
+                pTitulo.textContent = t.titulo;
+
+                const smallTotal = document.createElement('small');
+                smallTotal.textContent = t.total || '';
+
+                item.append(smallCat, pTitulo, smallTotal);
+                contenedorTendenciasPerfil.appendChild(item);
+            });
+        } catch (err) {
+            console.error('Error al cargar tendencias en perfil:', err);
+        }
     }
 
     async function cargarPerfil() {
@@ -471,5 +507,17 @@
         });
     }
 
+    if (contenedorTendenciasPerfil) {
+    contenedorTendenciasPerfil.addEventListener('click', function (evento) {
+        const item = evento.target.closest('.tendencia');
+        if (!item) return;
+        const consulta = item.dataset.consulta || item.querySelector('p')?.textContent || '';
+        if (consulta.trim() !== '') {
+            window.location.href = `tikray-search.html?q=${encodeURIComponent(consulta.trim())}`;
+        }
+    });
+    }
+
+    cargarTendenciasPerfil();
     cargarPerfil();
 })();

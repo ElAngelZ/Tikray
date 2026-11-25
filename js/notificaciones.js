@@ -8,6 +8,7 @@
     const btnMenciones = document.getElementById('menciones');
     const contenedorTodas = document.querySelector('.noti-todas');
     const contenedorMenciones = document.querySelector('.noti_menciones');
+    const contenedorTendencias = document.querySelector('.tendencias');
 
     let filtroActual = 'todas';
 
@@ -74,7 +75,7 @@
         tiempo.textContent = `· ${n.tiempo || 'ahora'}`;
 
         cabecera.append(enlace, tiempo);
-        cuerpo.appendChild(cabecera);
+        cuerpo.append(etiqueta, cabecera);
 
         if (n.post_texto) {
             const p = document.createElement('p');
@@ -85,6 +86,41 @@
 
         card.append(img, cuerpo);
         return card;
+    }
+
+    async function cargarTendencias() {
+        if (!contenedorTendencias) return;
+
+        try {
+            const res = await fetch('backend/tendencias.php');
+            if (!res.ok) return;
+            const datos = await res.json();
+            if (!datos.success || !Array.isArray(datos.tendencias)) return;
+
+            const h3 = contenedorTendencias.querySelector('h3');
+            contenedorTendencias.innerHTML = '';
+            if (h3) contenedorTendencias.appendChild(h3);
+
+            datos.tendencias.forEach(function (t) {
+                const item = document.createElement('div');
+                item.className = 'tendencia';
+                item.dataset.consulta = t.consulta || t.titulo;
+
+                const smallCat = document.createElement('small');
+                smallCat.textContent = t.categoria || 'Tendencia';
+
+                const pTitulo = document.createElement('p');
+                pTitulo.textContent = t.titulo;
+
+                const smallTotal = document.createElement('small');
+                smallTotal.textContent = t.total || '';
+
+                item.append(smallCat, pTitulo, smallTotal);
+                contenedorTendencias.appendChild(item);
+            });
+        } catch (err) {
+            console.error('Error al cargar tendencias en notificaciones:', err);
+        }
     }
 
     async function cargarNotificaciones(filtro) {
@@ -141,5 +177,17 @@
         });
     }
 
+    if (contenedorTendencias) {
+        contenedorTendencias.addEventListener('click', function (evento) {
+            const item = evento.target.closest('.tendencia');
+            if (!item) return;
+            const consulta = item.dataset.consulta || item.querySelector('p')?.textContent || '';
+            if (consulta.trim() !== '') {
+                window.location.href = `tikray-search.html?q=${encodeURIComponent(consulta.trim())}`;
+            }
+        });
+    }
+
     cargarNotificaciones('todas');
+    cargarTendencias();
 })();
