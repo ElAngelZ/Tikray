@@ -4,6 +4,11 @@
    ========================================================== */
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/post_item.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    responder(false, 'Método no permitido.', [], 405);
+}
 
 $miId = requerir_login();
 
@@ -17,9 +22,10 @@ if ($postId === false || $postId < 1) {
 try {
     $pdo = conectar();
 
-    $stmtPost = $pdo->prepare('SELECT id FROM posts WHERE id = ?');
+    $stmtPost = $pdo->prepare('SELECT id, usuario_id FROM posts WHERE id = ?');
     $stmtPost->execute([$postId]);
-    if (!$stmtPost->fetch()) {
+    $post = $stmtPost->fetch();
+    if (!$post) {
         responder(false, 'La publicación no existe.', [], 404);
     }
 
@@ -43,6 +49,7 @@ try {
         );
         $stmtInsert->execute([$miId, $postId]);
         $reposted = true;
+        crear_notificacion($pdo, (int) $post['usuario_id'], $miId, 'repost', $postId);
     }
 
     $stmtCount = $pdo->prepare('SELECT COUNT(*) FROM reposts WHERE post_id = ?');

@@ -7,44 +7,66 @@
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/post_item.php';
 
-$usuarioId = requerir_login();
+$miId = requerir_login();
 $q = trim($_GET['q'] ?? '');
 
 try {
-    $pdo     = conectar();
-    $meGusta = ids_con_like($pdo, $usuarioId);
+    $pdo = conectar();
+    $meGusta = ids_con_like($pdo, $miId);
+    $misReposts = ids_con_repost($pdo, $miId);
 
-    if ($q === '') {
-        $postsRaw = obtener_posts($pdo);
-        $usuarios = [];
-    } else {
+    $posts = [];
+    $usuarios = [];
+
+    if ($q !== '') {
         $like = '%' . $q . '%';
 
         $stmtPosts = $pdo->prepare(
             "SELECT v.id, v.texto, v.autor, v.autor_avatar, v.usuario_id, v.total_likes, v.total_comentarios,
+                    (SELECT COUNT(*) FROM reposts r WHERE r.post_id = v.id) AS total_reposts,
                     TIMESTAMPDIFF(SECOND, v.creado_en, NOW()) AS segundos,
                     DATE_FORMAT(v.creado_en, '%d/%m/%Y') AS fecha
              FROM vista_posts v
              WHERE v.texto LIKE ? OR v.autor LIKE ?
-             ORDER BY v.creado_en DESC, v.id DESC
-             LIMIT 50"
+             ORDER BY v.creado_en DESC
+             LIMIT 30"
         );
         $stmtPosts->execute([$like, $like]);
-        $postsRaw = $stmtPosts->fetchAll();
 
         $stmtUsers = $pdo->prepare(
-            'SELECT id, usuario, avatar FROM usuarios WHERE usuario LIKE ? ORDER BY usuario ASC LIMIT 20'
+            'SELECT u.id, u.usuario, u.avatar,
+                    (SELECT COUNT(*) FROM seguidores s WHERE s.seguidor_id = ? AND s.seguido_id = u.id) AS siguiendo
+             FROM usuarios u
+             WHERE u.usuario LIKE ?
+             ORDER BY u.usuario ASC
+             LIMIT 20'
         );
-        $stmtUsers->execute([$like]);
-        $usuarios = $stmtUsers->fetchAll();
+        $stmtUsers->execute([$miId, $like]);
+    } else {
+        $stmtPosts = $pdo->prepare(
+            "SELECT v.id, v.texto, v.autor, v.autor_avatar, v.usuario_id, v.total_likes, v.total_comentarios,
+                    (SELECT COUNT(*) FROM reposts r WHERE r.post_id = v.id) AS total_reposts,
+                    TIMESTAMPDIFF(SECOND, v.creado_en, NOW()) AS segundos,
+                    DATE_FORMAT(v.creado_en, '%d/%m/%Y') AS fecha
+             FROM vista_posts v
+             ORDER BY v.creado_en DESC
+             LIMIT 20"
+        );
+        $stmtPosts->execute();
+
+        $stmtUsers = $pdo->prepare(
+            'SELECT u.id, u.usuario, u.avatar,
+                    (SELECT COUNT(*) FROM seguidores s WHERE s.seguidor_id = ? AND s.seguido_id = u.id) AS siguiendo
+             FROM usuarios u
+             WHERE u.id <> ?
+             ORDER BY u.id DESC
+             LIMIT 10'
+        );
+        $stmtUsers->execute([$miId, $miId]);
     }
 
-    $posts = [];
-    foreach ($postsRaw as $p) {
+    foreach ($stmtPosts->fetchAll() as $p) {
         $postId = (int) $p['id'];
-        $stmtCountRepost = $pdo->prepare('SELECT COUNT(*) FROM reposts WHERE post_id = ?');
-        $stmtCountRepost->execute([$postId]);
-        $totalReposts = (int) $stmtCountRepost->fetchColumn();
         $posts[] = [
             'id'                => $postId,
             'texto'             => $p['texto'],
@@ -53,25 +75,27 @@ try {
             'usuario_id'        => (int) $p['usuario_id'],
             'total_likes'       => (int) $p['total_likes'],
             'total_comentarios' => (int) $p['total_comentarios'],
-            'total_reposts'     => $totalReposts,
+            'total_reposts'     => (int) $p['total_reposts'],
             'tiempo'            => tiempo_relativo((int) $p['segundos'], $p['fecha']),
             'liked'             => isset($meGusta[$postId]),
+            'reposted'          => isset($misReposts[$postId]),
         ];
     }
 
-    $usuariosFormateados = array_map(function ($u) {
-        return [
-            'id'      => (int) $u['id'],
-            'usuario' => $u['usuario'],
-            'avatar' => $u['avatar'] ?? 'img/jose_torres.jpg'
+    foreach ($stmtUsers->fetchAll() as $u) {
+        $usuarios[] = [
+            'id'        => (int) $u['id'],
+            'usuario'   => $u['usuario'],
+            'avatar'    => $u['avatar'] ?: 'img/jose_torres.jpg',
+            'siguiendo' => (bool) $u['siguiendo'],
         ];
-    }, $usuarios);
+    }
 
-    responder(true, 'Búsqueda completada', [
+    responder(true, 'Búsqueda completada.', [
         'posts'    => $posts,
-        'usuarios' => $usuariosFormateados,
+        'usuarios' => $usuarios,
     ]);
 } catch (Throwable $e) {
     error_log('Tikray buscar.php: ' . $e->getMessage());
-    responder(false, 'Error del servidor. Intenta más tarde', [], 500);
+    responder(false, 'Error del servidor. Intenta más tarde.', [], 500);
 }

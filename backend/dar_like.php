@@ -5,13 +5,13 @@
    ========================================================== */
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/post_item.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     responder(false, 'Método no permitido.', [], 405);
 }
 
 $usuarioId = requerir_login();
-
 $postId = filter_var($_POST['post_id'] ?? '', FILTER_VALIDATE_INT);
 if ($postId === false || $postId < 1) {
     responder(false, 'Post no válido.', [], 400);
@@ -19,14 +19,13 @@ if ($postId === false || $postId < 1) {
 
 try {
     $pdo = conectar();
-
-    $stmt = $pdo->prepare('SELECT id FROM posts WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT id, usuario_id FROM posts WHERE id = ?');
     $stmt->execute([$postId]);
-    if (!$stmt->fetch()) {
+    $post = $stmt->fetch();
+    if (!$post) {
         responder(false, 'Ese post no existe.', [], 404);
     }
 
-    // Intenta quitar el like; si no había nada que borrar, lo pone.
     $stmt = $pdo->prepare('DELETE FROM likes WHERE usuario_id = ? AND post_id = ?');
     $stmt->execute([$usuarioId, $postId]);
 
@@ -36,6 +35,7 @@ try {
         $stmt = $pdo->prepare('INSERT IGNORE INTO likes (usuario_id, post_id) VALUES (?, ?)');
         $stmt->execute([$usuarioId, $postId]);
         $liked = true;
+        crear_notificacion($pdo, (int) $post['usuario_id'], $usuarioId, 'like', $postId);
     }
 
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM likes WHERE post_id = ?');
