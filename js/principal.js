@@ -10,8 +10,44 @@ const botonPublicar = document.getElementById('boton-publicar');
 const listaPosts = document.getElementById('lista-posts');
 const buscador = document.getElementById('buscador');
 const contenedorTendencias = document.querySelector('.tendencias');
+const avatarNuevoPost = document.querySelector('.nuevo-post .avatar');
 
 const MAXIMO = 280;
+let avatarUsuarioActual = avatarNuevoPost?.getAttribute('src') || 'img/jose_torres.jpg';
+
+function actualizarAvatarFormulario(src) {
+    if (!src) return;
+    avatarUsuarioActual = src;
+    if (avatarNuevoPost) {
+        avatarNuevoPost.src = src;
+    }
+}
+
+async function cargarAvatarUsuarioActual() {
+    if (!avatarNuevoPost) return;
+
+    avatarNuevoPost.addEventListener('error', function () {
+        if (avatarNuevoPost.getAttribute('src') !== 'img/jose_torres.jpg') {
+            avatarNuevoPost.src = 'img/jose_torres.jpg';
+        }
+    });
+
+    try {
+        const res = await fetch('backend/perfil.php');
+        if (!res.ok) return;
+        const datos = await res.json();
+        const avatarPerfil =
+            datos?.usuario?.avatar ||
+            datos?.perfil?.avatar ||
+            datos?.avatar;
+
+        if (avatarPerfil) {
+            actualizarAvatarFormulario(avatarPerfil);
+        }
+    } catch (err) {
+        console.error('No se pudo obtener el avatar del usuario actual:', err);
+    }
+}
 
 function actualizarContador() {
     if (!cajaTexto || !contador || !botonPublicar) return;
@@ -287,6 +323,17 @@ async function cargarPostsReales() {
         const datos = await respuesta.json();
         if (!respuesta.ok || !datos.success) return;
 
+        if (datos.usuario && datos.usuario.avatar) {
+            actualizarAvatarFormulario(datos.usuario.avatar);
+        } else if (datos.usuario_id && Array.isArray(datos.posts)) {
+            const postPropio = datos.posts.find(function (item) {
+                return Number(item.usuario_id) === Number(datos.usuario_id) && item.avatar;
+            });
+            if (postPropio) {
+                actualizarAvatarFormulario(postPropio.avatar);
+            }
+        }
+
         listaPosts.innerHTML = '';
 
         if (!datos.posts || datos.posts.length === 0) {
@@ -342,13 +389,9 @@ async function publicar(evento) {
             return;
         }
 
-        const avatarEnPagina =
-            document.querySelector('#form-post .avatar')?.getAttribute('src') ||
-            document.querySelector('.menu .avatar')?.getAttribute('src') ||
-            'img/jose_torres.jpg';
-
         const autorReal = resultado.autor || 'usuario';
-        const avatarReal = resultado.avatar || avatarEnPagina;
+        const avatarReal = resultado.avatar || avatarUsuarioActual || 'img/jose_torres.jpg';
+        actualizarAvatarFormulario(avatarReal);
 
         listaPosts.prepend(
             crearPost(texto, autorReal, resultado.post_id, {
@@ -519,3 +562,4 @@ if (listaPosts) {
 actualizarContador();
 cargarPostsReales();
 cargarTendencias();
+cargarAvatarUsuarioActual()
