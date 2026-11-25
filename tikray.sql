@@ -34,6 +34,7 @@ USE tikray;
 CREATE TABLE usuarios (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     usuario         VARCHAR(30)  NOT NULL UNIQUE,
+    avatar          VARCHAR(255) NULL DEFAULT NULL,
     correo          VARCHAR(120) NOT NULL UNIQUE,
     contrasena_hash VARCHAR(255) NOT NULL,
     creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -146,6 +147,34 @@ CREATE TABLE reposts (
         ON DELETE CASCADE,
 
     CONSTRAINT fk_reposts_post
+        FOREIGN KEY (post_id) REFERENCES posts (id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- ==========================================================
+--  7. NOTIFICACIONES
+-- ==========================================================
+CREATE TABLE IF NOT EXISTS notificaciones (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id  INT UNSIGNED NOT NULL,
+    actor_id    INT UNSIGNED NOT NULL,
+    tipo        ENUM('like', 'comentario', 'repost', 'seguir', 'mencion') NOT NULL,
+    post_id     INT UNSIGNED NULL,
+    leida       TINYINT(1)   NOT NULL DEFAULT 0,
+    creado_en   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_notif_usuario_fecha (usuario_id, creado_en DESC),
+    INDEX idx_notif_usuario_tipo (usuario_id, tipo),
+
+    CONSTRAINT fk_notif_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_notif_actor
+        FOREIGN KEY (actor_id) REFERENCES usuarios (id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_notif_post
         FOREIGN KEY (post_id) REFERENCES posts (id)
         ON DELETE CASCADE
 ) ENGINE = InnoDB;

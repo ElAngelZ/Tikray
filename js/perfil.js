@@ -1,333 +1,236 @@
 /* ==========================================================
-   PERFIL.JS - Carga el usuario real y sus posts en el perfil
+   PERFIL.JS - Lógica de perfil, seguir, avatar y pestañas
    Archivo HTML: tikrayperfil.html
-   Archivo PHP:  backend/perfil.php
    ========================================================== */
 
-const nombrePerfil = document.querySelector(".nombre-perfil");
-const usuarioPerfil = document.querySelector(".usuario-perfil");
-const bioPerfil = document.querySelector(".bio-perfil");
-const avatarPerfil = document.querySelector(".avatar-perfil");
-const publicacionesCont = document.querySelector(".publicaciones_cont");
-const perfilPrincipal = document.querySelector(".perfil_principal");
-
-const btnSeguir = document.getElementById("btnSeguir");
-const btnCambiarAvatar = document.getElementById("btnCambiarAvatar");
-const inputAvatar = document.getElementById("inputAvatar");
-const contadorSeguidos = document.getElementById("contador-seguidos");
-const contadorSeguidores = document.getElementById("contador-seguidores");
-
-let perfilActualId = null;
-
-const botonesTabs = document.querySelectorAll(".contenido button");
-const contenedores = {
-    publicaciones: document.querySelector(".publicaciones_cont"),
-    compartidos: document.querySelector(".compartidos_cont"),
-    me_gusta: document.querySelector(".me_gusta_cont"),
-};
-
-function mostrarTab(nombreTab){
-    Object.entries(contenedores).forEach(function ([clave, el]){
-        if(el){
-            el.classList.toggle("oculto", clave !== nombreTab);
-        }
-    });
-}
-
-function renderizarBotonSeguir(esMio, siguiendo) {
-    if (!btnSeguir) return;
-
-    if (esMio) {
-        btnSeguir.classList.add("oculto");
-        return;
-    }
-
-    btnSeguir.classList.remove("oculto");
-    btnSeguir.classList.toggle("siguiendo", Boolean(siguiendo));
-    btnSeguir.textContent = siguiendo ? "Siguiendo" : "Seguir";
-}
-
-function actualizarMetricasSeguidores(totalSeguidos, totalSeguidores) {
-    if (contadorSeguidos) {
-        contadorSeguidos.innerHTML = `<strong>${Number(totalSeguidos)}</strong> Seguidos`;
-    }
-    if (contadorSeguidores) {
-        contadorSeguidores.innerHTML = `<strong>${Number(totalSeguidores)}</strong> Seguidores`;
-    }
-}
-
-function crearTarjetaPost(post){
-    const article = document.createElement("article");
-    article.className = "post";
-
-    const likeActivo = post.liked ? " activo" : "";
-    const repostActivo = post.reposted ? " activo" : "";
-    const totalReposts = Number(post.total_reposts ?? 0);
-
-    article.innerHTML = `
-        <img class="avatar" alt="" width="40" height="40">
-        <div class="post-cuerpo">
-            <div class="post-datos">
-                <span class="nombre"></span>
-                <span class="usuario"></span>
-                <span class="tiempo"></span>
-            </div>
-            <p class="post-texto"></p>
-            <div class="post-botones">
-                <button type="button" class="boton-accion">💬 ${post.total_comentarios}</button>
-                <button type="button" class="boton-accion boton-repost${repostActivo}" data-id="${post.id}">🔁 <span class="numero-reposts">${totalReposts}</span></button>
-                <button type="button" class="boton-accion boton-like${likeActivo}" data-id="${post.id}">❤️ <span class="numero-likes">${post.total_likes}</span></button>
-            </div>
-        </div>
-    `;
-
-    const imgAvatar = article.querySelector(".avatar");
-    if (imgAvatar) {
-        imgAvatar.src = post.avatar || "img/jose_torres.jpg";
-        imgAvatar.alt = post.autor ? `Avatar de ${post.autor}` : "Avatar";
-    }
-    
-    article.querySelector(".nombre").textContent = post.autor;
-    article.querySelector(".usuario").textContent = `@${post.autor}`;
-    article.querySelector('.tiempo').textContent = `· ${post.tiempo}`;
-    article.querySelector(".post-texto").textContent = post.texto;
-
-    return article;
-}
-
-function pintarListaPosts(contenedor, listaPosts, mensajeVacio) {
-    if (!contenedor) return;
-
-    contenedor.innerHTML = "";
-    if (!listaPosts || listaPosts.length === 0) {
-        const vacio = document.createElement("p");
-        vacio.className = "post-texto";
-        vacio.style.padding = "20px";
-        vacio.textContent = mensajeVacio;
-        contenedor.appendChild(vacio);
-        return;
-    }
-
-    listaPosts.forEach(function (post) {
-        contenedor.appendChild(crearTarjetaPost(post));
-    });
-}
-
-async function cargarPerfil(){
-    // Permite abrir ?id=3 si visitas otro perfil desde un enlace
+(function () {
     const params = new URLSearchParams(window.location.search);
-    const idParam = params.get("id");
-    const url = idParam
-        ? `backend/perfil.php?id=${encodeURIComponent(idParam)}`
-        : 'backend/perfil.php';
+    const idParam = params.get('id');
 
-    try {
-        const respuesta = await fetch(url);
+    const imgAvatar = document.querySelector('.avatar-perfil');
+    const inputAvatar = document.getElementById('inputAvatar');
+    const btnCambiarAvatar = document.getElementById('btnCambiarAvatar');
+    const nombrePerfil = document.querySelector('.nombre-perfil');
+    const usuarioPerfil = document.querySelector('.usuario-perfil');
+    const bioPerfil = document.querySelector('.bio-perfil');
+    const contSeguidos = document.querySelector('#contador-seguidos strong');
+    const contSeguidores = document.querySelector('#contador-seguidores strong');
+    const btnSeguir = document.getElementById('btnSeguir');
 
-        if (respuesta.status === 401) {
-            window.location.href = 'iniciosesion.html';
+    const tabPublicaciones = document.querySelector('.publicaciones');
+    const tabCompartidos = document.querySelector('.compartidos');
+    const tabMeGusta = document.querySelector('.me_gusta');
+
+    const contPublicaciones = document.querySelector('.publicaciones_cont');
+    const contCompartidos = document.querySelector('.compartidos_cont');
+    const contMeGusta = document.querySelector('.me_gusta_cont');
+    const buscador = document.getElementById('buscador');
+
+    let perfilActualId = null;
+
+    function crearPostPerfil(p) {
+        const art = document.createElement('article');
+        art.className = 'post';
+        art.dataset.postId = p.id;
+
+        art.innerHTML = `
+            <img class="avatar" alt="" width="40" height="40">
+            <div class="post-cuerpo">
+                <div class="post-datos">
+                    <span class="nombre"></span>
+                    <span class="usuario"></span>
+                    <span class="tiempo"></span>
+                </div>
+                <p class="post-texto"></p>
+                <div class="post-botones">
+                    <span class="boton-accion">💬 ${Number(p.total_comentarios ?? 0)}</span>
+                    <button type="button" class="boton-accion boton-repost${p.reposted ? ' activo' : ''}" data-id="${p.id}">🔁 <span class="numero-reposts">${Number(p.total_reposts ?? 0)}</span></button>
+                    <button type="button" class="boton-accion boton-like${p.liked ? ' activo' : ''}" data-id="${p.id}">❤️ <span class="numero-likes">${Number(p.total_likes ?? 0)}</span></button>
+                </div>
+            </div>
+        `;
+
+        const img = art.querySelector('.avatar');
+        img.src = p.avatar || 'img/jose_torres.jpg';
+        img.alt = p.autor ? `Avatar de ${p.autor}` : 'Avatar';
+
+        art.querySelector('.nombre').textContent = p.autor;
+        art.querySelector('.usuario').textContent = `@${p.autor}`;
+        art.querySelector('.tiempo').textContent = `· ${p.tiempo || 'ahora'}`;
+        art.querySelector('.post-texto').textContent = p.texto;
+
+        return art;
+    }
+
+    function pintarListaPosts(contenedor, lista, mensajeVacio) {
+        if (!contenedor) return;
+        contenedor.innerHTML = '';
+
+        if (!Array.isArray(lista) || lista.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'post-texto';
+            p.style.padding = '16px';
+            p.style.color = 'var(--texto-suave)';
+            p.textContent = mensajeVacio;
+            contenedor.appendChild(p);
             return;
         }
 
-        const datos = await respuesta.json();
+        lista.forEach(function (post) {
+            contenedor.appendChild(crearPostPerfil(post));
+        });
+    }
 
-        if (!respuesta.ok || !datos.success) {
-            nombrePerfil.textContent = datos.message || 'Usuario no encontrado';
-            usuarioPerfil.textContent = '';
-            return;
-        }
+    function activarPestana(pestana) {
+        if (contPublicaciones) contPublicaciones.classList.toggle('oculto', pestana !== 'publicaciones');
+        if (contCompartidos) contCompartidos.classList.toggle('oculto', pestana !== 'compartidos');
+        if (contMeGusta) contMeGusta.classList.toggle('oculto', pestana !== 'likes');
 
-        const { perfil, posts, likes, reposts, es_mio, siguiendo } = datos;
+        if (tabPublicaciones) tabPublicaciones.classList.toggle('activo', pestana === 'publicaciones');
+        if (tabCompartidos) tabCompartidos.classList.toggle('activo', pestana === 'compartidos');
+        if (tabMeGusta) tabMeGusta.classList.toggle('activo', pestana === 'likes');
+    }
 
-        perfilActualId = perfil.id;
-        // 1. Pintar datos reales del usuario
-        nombrePerfil.textContent = es_mio ? `${perfil.usuario} (tú)` : perfil.usuario;
-        if (avatarPerfil) {
-            avatarPerfil.src = perfil.avatar || "img/jose_torres.jpg";
-            avatarPerfil.alt = perfil.usuario ? `Avatar de ${perfil.usuario}` : "Avatar";
-        }
-        if (btnCambiarAvatar) {
-            btnCambiarAvatar.classList.toggle("oculto", !es_mio);
-        }
-        usuarioPerfil.textContent = `@${perfil.usuario}`;
-        bioPerfil.textContent = `Miembro desde ${perfil.desde} · ${perfil.total_posts} posts · ${perfil.likes_recibidos} me gusta recibidos`;
-        document.title = `@${perfil.usuario} - Tikray`;
-        actualizarMetricasSeguidores(perfil.total_seguidos, perfil.total_seguidores);
-        renderizarBotonSeguir(es_mio, siguiendo);
+    async function cargarPerfil() {
+        const url = idParam
+            ? `backend/perfil.php?id=${encodeURIComponent(idParam)}`
+            : 'backend/perfil.php';
 
-        // 2. Pintar publicaciones reales
-        pintarListaPosts(publicacionesCont, posts, "Este usuario todavía no ha publicado nada");
-        // Pintar compartidos o reposts
-        pintarListaPosts(contenedores.compartidos, reposts, "Todavía no hay publicaciones compartidas");
-        // Pintar la pestaña "Me gusta" con `likes`
-        pintarListaPosts(contenedores.me_gusta, likes, "Todavía no hay publicaciones con me gusta");
-    } catch (error) {
-        console.error('Error al cargar el perfil:', error);
-        nombrePerfil.textContent = 'Error de conexión';
-    } 
-}
-
-// Manejar clics en .boton-like y .boton-repost dentro del perfil
-if (perfilPrincipal) {
-    perfilPrincipal.addEventListener("click", async function (evento) {
-        const botonLike = evento.target.closest(".boton-like");
-        if (botonLike && botonLike.dataset.id) {
-            botonLike.disabled = true;
-            try {
-                const formData = new FormData();
-                formData.append("post_id", botonLike.dataset.id);
-
-                const respuesta = await fetch("backend/dar_like.php", {
-                    method: "POST",
-                    body: formData
-                });
-
-                if (respuesta.status === 401) {
-                    window.location.href = "iniciosesion.html";
-                    return;
-                }
-
-                const resultado = await respuesta.json();
-                if (respuesta.ok && resultado.success) {
-                    const estaActivo = Boolean(resultado.liked);
-                    botonLike.classList.toggle("activo", estaActivo);
-                    const numero = botonLike.querySelector(".numero-likes");
-                    if (numero) {
-                        numero.textContent = Number(resultado.total_likes);
-                    }
-                }
-            } catch (error) {
-                console.error("Error al actualizar el me gusta:", error);
-            } finally {
-                botonLike.disabled = false;
-            }
-            return;
-        }
-
-        const botonRepost = evento.target.closest(".boton-repost");
-        if (botonRepost && botonRepost.dataset.id) {
-            botonRepost.disabled = true;
-            try {
-                const formData = new FormData();
-                formData.append("post_id", botonRepost.dataset.id);
-
-                const respuesta = await fetch("backend/repost.php", {
-                    method: "POST",
-                    body: formData
-                });
-
-                if (respuesta.status === 401) {
-                    window.location.href = "iniciosesion.html";
-                    return;
-                }
-
-                const resultado = await respuesta.json();
-                if (respuesta.ok && resultado.success) {
-                    const estaReposteado = Boolean(resultado.reposted);
-                    botonRepost.classList.toggle("activo", estaReposteado);
-                    const numero = botonRepost.querySelector(".numero-reposts");
-                    if (numero) {
-                        numero.textContent = Number(resultado.total_reposts);
-                    }
-                }
-            } catch (error) {
-                console.error("Error al actualizar el repost:", error);
-            } finally {
-                botonRepost.disabled = false;
-            }
-        }
-    });
-} 
-
-if (btnSeguir) {
-    btnSeguir.addEventListener("click", async function () {
-        if (!perfilActualId) return;
-
-        btnSeguir.disabled = true;
         try {
-            const formData = new FormData();
-            formData.append("usuario_id", perfilActualId);
-
-            const respuesta = await fetch("backend/seguir.php", {
-                method: "POST",
-                body: formData
-            });
-
-            if (respuesta.status === 401) {
-                window.location.href = "iniciosesion.html";
+            const res = await fetch(url);
+            if (res.status === 401) {
+                window.location.replace('iniciosesion.html');
                 return;
             }
 
-            const resultado = await respuesta.json();
-            if (respuesta.ok && resultado.success) {
-                renderizarBotonSeguir(false, Boolean(resultado.siguiendo));
-                actualizarMetricasSeguidores(
-                    resultado.total_seguidos,
-                    resultado.total_seguidores
-                );
+            const datos = await res.json();
+            if (!res.ok || !datos.success) return;
+
+            const info = datos.perfil;
+            perfilActualId = info.id;
+
+            if (imgAvatar) {
+                imgAvatar.src = info.avatar || 'img/jose_torres.jpg';
+                imgAvatar.alt = `Avatar de ${info.usuario}`;
             }
-        } catch (error) {
-            console.error("Error al actualizar seguimiento:", error);
-        } finally {
-            btnSeguir.disabled = false;
-        }
-    });
-}
+            if (nombrePerfil) nombrePerfil.textContent = info.usuario;
+            if (usuarioPerfil) usuarioPerfil.textContent = `@${info.usuario}`;
+            if (bioPerfil) bioPerfil.textContent = `Miembro desde ${info.desde} · ${info.total_posts} publicaciones · ${info.likes_recibidos} likes recibidos`;
 
-if (btnCambiarAvatar && inputAvatar) {
-    btnCambiarAvatar.addEventListener("click", function () {
-        inputAvatar.click();
-    });
+            if (contSeguidos) contSeguidos.textContent = Number(info.total_seguidos ?? 0);
+            if (contSeguidores) contSeguidores.textContent = Number(info.total_seguidores ?? 0);
 
-    inputAvatar.addEventListener("change", async function (evento) {
-        const archivo = evento.target.files && evento.target.files[0];
-        if (!archivo) return;
-
-        btnCambiarAvatar.disabled = true;
-        try {
-            const formData = new FormData();
-            formData.append("avatar", archivo);
-
-            const respuesta = await fetch("backend/subir_avatar.php", {
-                method: "POST",
-                body: formData
-            });
-
-            if (respuesta.status === 401) {
-                window.location.href = "iniciosesion.html";
-                return;
+            if (btnCambiarAvatar) {
+                btnCambiarAvatar.classList.toggle('oculto', !datos.es_mio);
             }
 
-            const resultado = await respuesta.json();
-            if (respuesta.ok && resultado.success && resultado.avatar) {
-                if (avatarPerfil) {
-                    avatarPerfil.src = resultado.avatar;
+            if (btnSeguir) {
+                if (datos.es_mio) {
+                    btnSeguir.classList.add('oculto');
+                } else {
+                    btnSeguir.classList.remove('oculto');
+                    btnSeguir.textContent = datos.siguiendo ? 'Siguiendo' : 'Seguir';
                 }
-                cargarPerfil();
-            } else {
-                console.error(resultado.message || "No se pudo actualizar el avatar");
             }
-        } catch (error) {
-            console.error("Error al subir el avatar:", error);
-        } finally {
-            btnCambiarAvatar.disabled = false;
-            inputAvatar.value = "";
+
+            pintarListaPosts(contPublicaciones, datos.posts, 'Aún no hay publicaciones.');
+            pintarListaPosts(contCompartidos, datos.reposts, 'Aún no hay publicaciones compartidas.');
+            pintarListaPosts(contMeGusta, datos.likes, 'Aún no hay publicaciones con me gusta.');
+            activarPestana('publicaciones');
+        } catch (err) {
+            console.error('Error al cargar el perfil:', err);
         }
-    });
-}
+    }
 
-botonesTabs.forEach(function (boton){
-    boton.addEventListener("click", function (){
-        const claveTab = ["publicaciones", "compartidos", "me_gusta"]
-            .find(function (nombre) {
-                return boton.classList.contains(nombre);
-            });
+    if (btnSeguir) {
+        btnSeguir.addEventListener('click', async function () {
+            if (!perfilActualId) return;
+            btnSeguir.disabled = true;
+            try {
+                const fd = new FormData();
+                fd.append('usuario_id', perfilActualId);
 
-        if (claveTab) {
-            mostrarTab(claveTab);
-        }
-    });
-});
+                const res = await fetch('backend/seguir.php', {
+                    method: 'POST',
+                    body: fd
+                });
+                if (res.status === 401) {
+                    window.location.replace('iniciosesion.html');
+                    return;
+                }
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'No se pudo actualizar el seguimiento.');
+                    return;
+                }
 
-mostrarTab("publicaciones");
-cargarPerfil();
+                btnSeguir.textContent = data.siguiendo ? 'Siguiendo' : 'Seguir';
+                if (contSeguidores && typeof data.total_seguidores !== 'undefined') {
+                    contSeguidores.textContent = Number(data.total_seguidores);
+                }
+            } catch (err) {
+                console.error('Error al seguir:', err);
+            } finally {
+                btnSeguir.disabled = false;
+            }
+        });
+    }
+
+    if (btnCambiarAvatar && inputAvatar) {
+        btnCambiarAvatar.addEventListener('click', function () {
+            inputAvatar.click();
+        });
+
+        inputAvatar.addEventListener('change', async function () {
+            const archivo = inputAvatar.files && inputAvatar.files[0];
+            if (!archivo) return;
+
+            btnCambiarAvatar.disabled = true;
+            try {
+                const fd = new FormData();
+                fd.append('avatar', archivo);
+
+                const res = await fetch('backend/subir_avatar.php', {
+                    method: 'POST',
+                    body: fd
+                });
+                if (res.status === 401) {
+                    window.location.replace('iniciosesion.html');
+                    return;
+                }
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'No se pudo actualizar la foto.');
+                    return;
+                }
+
+                if (imgAvatar && data.avatar) {
+                    imgAvatar.src = `${data.avatar}?t=${Date.now()}`;
+                }
+            } catch (err) {
+                console.error('Error al subir avatar:', err);
+                alert('Error de conexión con el servidor.');
+            } finally {
+                btnCambiarAvatar.disabled = false;
+                inputAvatar.value = '';
+            }
+        });
+    }
+
+    if (tabPublicaciones) tabPublicaciones.addEventListener('click', () => activarPestana('publicaciones'));
+    if (tabCompartidos) tabCompartidos.addEventListener('click', () => activarPestana('compartidos'));
+    if (tabMeGusta) tabMeGusta.addEventListener('click', () => activarPestana('likes'));
+
+    if (buscador) {
+        buscador.addEventListener('input', function () {
+            const q = buscador.value.trim().toLowerCase();
+            document.querySelectorAll('.publicaciones_cont .post, .compartidos_cont .post, .me_gusta_cont .post')
+                .forEach(function (post) {
+                    const texto = (post.querySelector('.post-texto')?.textContent || '').toLowerCase();
+                    post.classList.toggle('oculto', q !== '' && !texto.includes(q));
+                });
+        });
+    }
+
+    cargarPerfil();
+})();

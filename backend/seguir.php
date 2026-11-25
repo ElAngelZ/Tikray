@@ -4,6 +4,7 @@
    ========================================================== */
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/post_item.php';
 
 $miId = requerir_login();
 
@@ -47,6 +48,7 @@ try {
         );
         $stmtInsert->execute([$miId, $objetivoId]);
         $siguiendo = true;
+        crear_notificacion($pdo, $objetivoId, $miId, 'seguir', null);
     }
 
     $stmtSeguidores = $pdo->prepare(
